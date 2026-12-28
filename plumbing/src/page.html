@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home plumbing in seven problems</title>
+<meta name="claude:search" content="Interactive plumbing lesson built from The Complete Guide to Plumbing. Seven problems cover pipe size and water hammer, a tankless heater, gas line sizing, a toilet tank, traps and vents, drain slope, and holes in studs. The learner predicts, moves sliders, and watches detailed cutaway drawings, gauges and equations respond. Blue and copper look; also an explainer, course or simulator.">
+<style>/*FONTS*/</style>
+<style>/*KIT_CSS*/</style>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14181c);--ink:light-dark(#171b1f,#e9edf0);--soft:light-dark(#4d565e,#a9b4bd);--rule:light-dark(#d3d9de,#343d45);--zone:light-dark(#eef4fb,#1b2229);--pex:light-dark(#0a56b8,#7db4f7);--field:light-dark(#0b4fa8,#0c2f5e);--hot:light-dark(#c4281c,#ff8a7c);--copper:#b8683c;--on:light-dark(#fff,#10151a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed","Arial Narrow",Barlow,sans-serif;font-weight:700;line-height:1.1;margin:0;text-wrap:balance}
+h2{font-size:clamp(29px,4vw,42px)}h3{font-size:21px;margin-bottom:8px;font-weight:600}p{margin:0 0 14px;max-width:68ch}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw)}a{color:var(--pex);text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--pex);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--field);color:#fff;padding:clamp(24px,4vw,52px) 0 0}
+.top .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);align-items:end}
+.top h1{font-size:clamp(36px,5vw,58px);line-height:1.02}.top p{font-size:19px;margin:18px 0 clamp(20px,5vw,60px);max-width:44ch}
+.house{display:block;width:100%;height:auto}.house a{cursor:pointer}.house text{font:600 19px "Barlow Semi Condensed","Arial Narrow",sans-serif;fill:#fff}
+.house a:hover text,.house a:focus-visible text{text-decoration:underline}.house a:focus-visible{outline:3px solid #fff}
+.house .shell{fill:none;stroke:#fff;stroke-width:3;stroke-linejoin:round}.house .fl{stroke:#fff;stroke-width:3}.house .c{fill:none;stroke:#8fc3ff;stroke-width:5}.house .h{fill:none;stroke:#ff8d7d;stroke-width:5}.house .d{fill:none;stroke:#fff;stroke-width:11;stroke-opacity:.42}.house .g{fill:none;stroke:#f0c25a;stroke-width:5}.house .fx{fill:#0b4fa8;stroke:#fff;stroke-width:2.5;stroke-linejoin:round}.house .pin{fill:#fff}
+@media(max-width:760px){.top .wrap{grid-template-columns:minmax(0,1fr)}.top p{margin-bottom:4px}.house text{font-size:23px}}
+</style>
+<header class="top"><div class="wrap">
+<div><h1 id="title"></h1><p id="intro"></p></div>
+<nav aria-label="Problems on this page"><svg class="house" viewBox="0 0 680 452">
+<path class="shell" d="M40 452V170L330 36L620 170V452"/><path class="fl" d="M40 300H620M120 133V300M440 300V452"/>
+<path class="d" d="M512 88V430H680M210 311L512 324M330 262V282H372V270H512"/>
+<path class="g" d="M0 412H92V360H160"/>
+<path class="c" d="M0 436H300V424M300 436V318M300 390H238M300 318V206H352V226M300 246H206"/><path class="h" d="M238 372H282V214H338V226"/>
+<path class="fx" d="M196 340h40v62h-40zM308 228h62v30a8 8 0 0 1-8 8h-46a8 8 0 0 1-8-8zM168 212h40v42h-40zM172 254h74q2 26-22 34v12h-34v-14q-18-8-18-32zM100 376h62v68h-62z"/>
+<a href="#supply"><circle class="pin" cx="300" cy="404" r="6"/><text x="312" y="424">Supply pipe</text></a>
+<a href="#tankless"><circle class="pin" cx="216" cy="350" r="6"/><text x="126" y="330">Tankless heater</text></a>
+<a href="#gas"><circle class="pin" cx="60" cy="412" r="6"/><text x="50" y="350">Gas line</text></a>
+<a href="#toilet"><circle class="pin" cx="188" cy="222" r="6"/><text x="140" y="200">Toilet tank</text></a>
+<a href="#trap"><circle class="pin" cx="512" cy="200" r="6"/><text x="526" y="206">Vent</text><circle class="pin" cx="350" cy="282" r="6"/><text x="382" y="258">Trap and vent</text></a>
+<a href="#drain"><circle class="pin" cx="470" cy="322" r="6"/><text x="452" y="352">Drain slope</text></a>
+<a href="#framing"><circle class="pin" cx="120" cy="170" r="6"/><text x="130" y="164">Holes in studs</text></a>
+</svg></nav></div></header>
+<style>
+.prob{padding:clamp(40px,6vw,84px) 0 clamp(28px,4vw,52px);border-top:1px solid var(--rule)}
+.prob:nth-of-type(even){background:var(--zone)}.prob header{margin-bottom:18px}.ref{color:var(--soft);margin:6px 0 0;font-size:16px}
+.brief{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);margin-bottom:22px}.lead{font-size:18px}
+dl{margin:0;display:grid;gap:2px 14px;font-size:15px;color:var(--soft)}dt{font-weight:600;color:var(--ink)}dd{margin:0 0 6px}
+.opts{display:grid;gap:8px}.opts button{font:inherit;text-align:left;padding:10px 14px;min-height:44px;border:1.5px solid var(--soft);border-radius:4px;background:var(--bg);color:var(--ink);cursor:pointer}
+.opts button:hover{border-color:var(--pex)}.opts button:active{background:var(--zone)}.opts button[data-ok=yes]{border-color:var(--pex);box-shadow:inset 0 0 0 1.5px var(--pex)}.opts button[data-ok=no]{border-color:var(--hot);box-shadow:inset 0 0 0 1.5px var(--hot)}
+.fb{margin:12px 0 0;min-height:1.6em}.fb[data-ok=yes] b{color:var(--pex)}.fb[data-ok=no] b{color:var(--hot)}
+.safe{border:2px solid var(--hot);border-radius:4px;padding:12px 16px;max-width:none}
+.bench{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(280px,1fr);grid-template-rows:auto auto 1fr;gap:0 28px;background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:14px 22px 20px}
+.stage{margin:0;grid-row:1/4;align-self:center;--anatomy-card:var(--bg);--anatomy-paper:var(--bg);background:none}
+.panel{padding-top:8px}.ctls{display:grid;gap:10px}.ctl{display:grid;grid-template-columns:1fr auto;gap:0 12px;border:0;padding:0;margin:0;font-size:16px}.ctl i{font-family:Georgia,serif}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums}.ctl input[type=range]{grid-column:1/-1;width:100%;height:30px;margin:0;accent-color:var(--pex)}.ctl select{grid-column:1/-1;font:inherit;height:44px;padding:0 10px;border:1.5px solid var(--soft);border-radius:4px;background:var(--bg);color:var(--ink)}
+.ctl:has(:disabled){opacity:.5}.seg{display:block}.seg legend{padding:0;margin-bottom:4px}.seg div{display:flex;border:1.5px solid var(--soft);border-radius:4px;overflow:hidden}.seg div label{flex:1;position:relative}
+.seg input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}.seg span{display:grid;place-items:center;min-height:38px;padding:4px 6px;text-align:center}.seg label+label span{border-left:1px solid var(--rule)}.seg input:checked+span{background:var(--pex);color:var(--on);font-weight:600}.seg input:focus-visible+span{outline:3px solid var(--ink);outline-offset:-4px}
+.reset{font:inherit;font-size:15px;margin-top:10px;min-height:44px;padding:0;border:0;background:none;color:var(--pex);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.cause{margin:4px 0 8px;font-size:15.5px;min-height:4.7em;line-height:1.5}
+table{border-collapse:collapse;width:100%;font-size:15px}th{text-align:left;font-weight:400}th,td{padding:5px 0;vertical-align:top}thead th{color:var(--soft);font-size:14px;padding:0}tbody tr{border-top:1px solid var(--rule)}
+.reads td,.reads thead th{text-align:right;font-variant-numeric:tabular-nums;padding-left:12px}.reads td:last-child{color:var(--soft)}.reads b{font-weight:600}.dir{color:var(--pex);margin-left:5px;font-size:12px}.reads em{display:block;font-style:normal;color:var(--hot);font-weight:600;font-size:14px}.warn .dir{color:var(--hot)}
+.learn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(22px,3vw,44px);margin-top:30px}
+.eq{font:italic 21px/1.6 Georgia,"Times New Roman",serif;overflow-x:auto}.eq sup,.eq sub{font-size:.68em;line-height:0}.sym th{font:italic 17px/1.4 Georgia,serif;padding-right:14px;white-space:nowrap}.sym td+td{color:var(--soft);padding-left:12px}
+.steps{margin:0 0 18px;padding-left:22px;font-variant-numeric:tabular-nums}.steps li{margin-bottom:7px}.plot svg{display:block;width:100%;height:220px}
+.plot text{font-size:13px;fill:var(--soft);stroke:var(--bg);stroke-width:4px;paint-order:stroke}.prob:nth-of-type(even) .plot text{stroke:var(--zone)}.plot .ax{fill:var(--ink)}.grid{stroke:var(--rule);fill:none}.ser{fill:none;stroke:var(--soft);stroke-width:1.75;opacity:.65}.ser.on{stroke:var(--pex);stroke-width:3;opacity:1}.sert.on{fill:var(--pex);font-weight:600}.lim{stroke:var(--hot);stroke-dasharray:5 4;stroke-width:1.5}.plot .limt{fill:var(--hot)}.dot{fill:var(--pex);stroke:var(--bg);stroke-width:2.5}
+.quiz+h3{margin-top:26px}.bug{border-top:2px solid var(--copper);padding-top:10px}
+.audit{margin-top:30px;max-width:640px}.audit td,.audit thead th+th{text-align:right;font-variant-numeric:tabular-nums}.audit .off{color:var(--hot);font-weight:600}.audit .off th{font-weight:600}.audit table{margin-bottom:12px}
+.next{max-width:none;margin:32px 0 0;font-size:18px}
+#recap{background:var(--field);color:#fff;padding:clamp(36px,5vw,64px) 0}#recap ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 44px;padding:0;margin:22px 0 28px;list-style:none;font-size:18px}#recap p{font-size:15px;max-width:80ch;margin:0}
+/* materials: each one remaps the kit's four side tones and its top */
+.mat{--anatomy-shade-0:color-mix(in oklab,var(--m),#000 24%);--anatomy-shade-1:color-mix(in oklab,var(--m),#000 13%);--anatomy-shade-2:var(--m);--anatomy-shade-3:color-mix(in oklab,var(--m),#fff 12%);--anatomy-top:color-mix(in oklab,var(--m),#fff 26%);--anatomy-paper:var(--m)}
+.m-cu{--m:#d49468;--cv:#a35c34}.m-brass{--m:#d9bd78;--cv:#a08340}.m-steel{--m:#ccd2d7;--cv:#8f989f}.m-iron{--m:#8b9299;--cv:#555b61}.m-pvc{--m:#edeae2;--cv:#bdb8ab}.m-china{--m:#f1f3f4;--cv:#c4cacd}.m-enamel{--m:#e8ecee}.m-wood{--m:#e3c69a}.m-ply{--m:#d2b27f}.m-board{--m:#dfe1df}.m-chrome{--m:#d5dce2}.m-rubber{--m:#5d646b}.m-float{--m:#efb63c}.m-valve,.m-gate{--m:#d9594a}.m-bush{--m:#4c545b}.m-gasvalve{--m:#e6b63f}.m-over{--m:#e26a5c}.m-plate{--m:#a9b7c4}
+.stage[data-theme=dark] .mat{--anatomy-mid:#1a1f24;--anatomy-lo:#2a3138;--anatomy-hi:#0d1114;--anatomy-faint:#59616a;filter:brightness(.84)}
+.stage .iso-line{--anatomy-weight:.75px}.seam{stroke-width:.5;stroke-linejoin:round}.iso-shade.seam[data-shade="0"]{stroke:var(--anatomy-shade-0)}.iso-shade.seam[data-shade="1"]{stroke:var(--anatomy-shade-1)}.iso-shade.seam[data-shade="2"]{stroke:var(--anatomy-shade-2)}.iso-shade.seam[data-shade="3"]{stroke:var(--anatomy-shade-3)}.iso-top.seam{stroke:var(--anatomy-top)}
+.cav{--k:color-mix(in oklab,var(--cv),#000 30%);fill:var(--k);stroke:var(--k)}.cav[data-c="1"]{--k:color-mix(in oklab,var(--cv),#000 18%)}.cav[data-c="2"]{--k:color-mix(in oklab,var(--cv),#000 7%)}.cav[data-c="3"]{--k:color-mix(in oklab,var(--cv),#fff 6%)}.cav[data-c="4"]{--k:color-mix(in oklab,var(--cv),#fff 20%)}.cav[data-c="5"]{--k:color-mix(in oklab,var(--cv),#fff 34%)}
+.cut{fill:color-mix(in oklab,var(--m),#fff 34%);stroke:#3a4148;stroke-width:.9;stroke-linejoin:round}.m-cu .cut{fill:#efb78f}
+.water{fill:#2f86de;fill-opacity:.86}.water.top{fill:#8cc4f8;fill-opacity:.85}.water.stay{fill:#8fb8dd;fill-opacity:.62}#toilet .water:not(.stay,.top){fill-opacity:.46}#toilet .water.stay{fill-opacity:.4}.press{fill:#e0301f}.piston{fill:#22282d}.warm{fill:color-mix(in oklab,#e2331f var(--t),#2478d8)}
+.flow{fill:none;stroke:#fff;stroke-width:1.5;stroke-linecap:round;stroke-dasharray:7 13;opacity:.85}.flow.air{stroke:#2f86de}.flow.gasflow{stroke:#ffd45c;stroke-width:2.4}.flow.smell{stroke:#d6402f;stroke-width:2.4}
+.flame-out{fill:#2f7fe0;fill-opacity:.85}.flame-in{fill:#bfe2ff}.dial-face{fill:#fdfdfb;stroke:#3a4148;stroke-width:.7}.dial-warn{fill:none;stroke:#d6402f;stroke-width:3}.needle{stroke:#d6402f;stroke-width:2;stroke-linecap:round;fill:none}.hub{fill:#22282d}.stage .mat+.dial-face~.iso-line[data-tone]{}
+.window{fill:#2b3238;stroke:#3a4148}.slot{fill:#6b747c}.hole{fill:#3a2c1b;stroke:#22282d}.badhole{stroke:#d6402f;stroke-width:2.5}.weak{fill:#e0483a;fill-opacity:.75}.critical{fill:none;stroke:#d6402f;stroke-width:3}
+.tag text{font-family:"Barlow Semi Condensed","Arial Narrow",sans-serif;font-weight:600;fill:var(--ink);stroke:var(--bg);stroke-width:.32em;paint-order:stroke;stroke-linejoin:round}.tag path{stroke:var(--ink);stroke-width:1;fill:none}.tag circle{fill:var(--ink);stroke:var(--bg);stroke-width:1}.tag[data-dir=up] text,.tag[data-dir=down] text{fill:var(--pex)}
+@media(max-width:1000px){.learn{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:820px){.brief,.bench,.learn,#recap ul{grid-template-columns:minmax(0,1fr)}.bench{padding:8px 14px 16px;margin-inline:-6px}.stage{grid-row:auto}.fb{min-height:0}}
+</style>
+<main id="problems"></main>
+<footer id="recap"></footer>
+<script>
+{
+/*KIT_JS*/
+/*MODELS*/
+/*DRAW*/
+/*FIGURES*/
+/*STRINGS*/
+document.getElementById("title").textContent = STR[LANG].head.title;
+document.getElementById("intro").textContent = STR[LANG].head.intro;
+/*APP*/
+}
+</script>
+</body>
+</html>
