@@ -12,6 +12,10 @@ const DEF = [
     inp: { board: { s: 1 }, s: { c: [12, 16, 24], n: 1, f: (v) => v + " in." }, dir: { c: 1 }, tex: { c: 1 } },
     presets: [{}, { tex: "yes" }, { board: "fr58" }],
     out: { ok: (o, t) => o.ok ? t.yes : t.no, limit: (o) => o.limit + " in.", sag: (o, t) => (o.run === 144 ? t.over : "") + o.sag.toFixed(2), gap: (o) => o.gap + " in.", lines: (o) => o.lines, screws: (o) => o.screws }, bad: { ok: (o) => !o.ok } },
+  { id: "screws", model: screwModel, fig: figScrew, book: { t1: 0.5, t2: 0, frame: "wood", len: 1.25, cable: 1.25, plate: "no" },
+    inp: { len: { r: [6, 20, 1], k: 1 / 8, f: (v) => fr(v) + " in." }, cable: { r: [4, 18, 1], k: 1 / 8, f: (v) => fr(v) + " in." }, t1: { c: [0.375, 0.5, 0.625], n: 1, f: (v) => fr(v) + " in." }, t2: { c: [0, 0.5, 0.625], n: 1, f: (v) => v ? fr(v) + " in." : T.p.screws.bare }, frame: { c: 1 }, plate: { c: 1 } },
+    presets: [{}, { t2: 0.625, len: 2 }, { len: 2 }, { cable: 1 }, { frame: "steel", len: 1 }],
+    out: { state: (o, t) => t.st[o.state], min: (o) => fr(o.min) + " in.", pen: (o) => fr(o.pen) + " in.", miss: (o, t) => o.shield ? t.shield : o.hit ? t.hitT : fr(o.miss) + " in.", need: (o, t) => o.needPlate ? t.yes : t.no }, bad: { state: (o) => o.state !== "ok" }, words: { miss: 1 } },
   { id: "joint", model: jointModel, fig: figJoint, book: { b: 5 / 64, r: 0, W: 18 },
     inp: { b: { r: [0, 12, 1], k: 1 / 64, f: (v) => fr(v) + " in." }, r: { r: [0, 8, 1], k: 1 / 64, f: (v) => fr(v) + " in." }, W: { r: [6, 36, 2], f: (v) => v + " in." } },
     presets: [{ W: 12 }, {}, { b: 12 / 64, r: 8 / 64, W: 8 }, { b: 6 / 64, W: 24 }, { b: 4 / 64, r: 7 / 64, W: 12 }],
@@ -20,10 +24,18 @@ const DEF = [
     inp: { kind: { c: 1 }, T: { r: [35, 95, 1], f: (v) => v + " °F" }, h: { r: [1, 8, 1], f: (v) => v + " h" }, dry: { r: [12, 72, 6], f: (v) => v + " h" }, set: { r: [0.5, 6, 0.5], f: (v) => v + " h", off: (i) => i.kind !== "setting" } },
     presets: [{}, { kind: "setting" }, { kind: "setting", h: 2 }, { T: 50 }],
     out: { go: (o, t) => t.go[o.okay[2] ? 0 : o.okay[0] ? 1 : 2], second: (o, t) => o.okay[1] ? clock(o.starts[1]) : t.cold, third: (o, t) => o.okay[2] ? clock(o.starts[2]) : t.cold, sand: (o, t) => o.sand === null ? "—" : clock(o.sand), labour: (o) => o.labour + " h", air: (o, t, i) => t.air(i.T, o) }, bad: { go: (o) => !o.okay[2] }, raw: { second: (o) => o.starts[1], third: (o) => o.starts[2], sand: (o) => o.sand }, words: { go: 1, air: 1 } },
+  { id: "finish", model: finishModel, fig: figFinish, book: { use: "flat", light: "normal", L: 54, H: 8, coats: 2, cover: 400 },
+    inp: { use: { s: 1 }, light: { c: 1 }, L: { r: [8, 80, 1], f: (v) => v + " ft" }, H: { c: [8, 9, 10], n: 1, f: (v) => v + " ft" }, coats: { c: [1, 2, 3], n: 1, f: (v) => "" + v }, cover: { r: [200, 450, 10], f: (v) => v + " sq ft/gal" } },
+    presets: [{}, { use: "gloss" }, { light: "harsh" }, { cover: 200 }, { use: "heavy" }],
+    out: { level: (o) => o.level, joint: (o, t) => t.j[o.level], screw: (o, t) => o.screwCoats || t.none, skim: (o, t) => o.level === 5 ? t.skim : t.none, area: (o) => n0(o.area) + " sq ft", primer: (o, t) => o.painted ? t.gal(o.primer, o.primerCans) : t.notPainted, paint: (o, t) => o.painted ? t.gal(o.paint, o.cans) : t.notPainted }, raw: { screw: (o) => o.screwCoats } },
   { id: "curve", model: curveModel, fig: figCurve, book: { R: 32, s: 9, side: "out", wet: "dry", kind: "flex" },
     inp: { R: { r: [10, 72, 1], f: (v) => v + " in." }, s: { r: [4, 16, 1], f: (v) => v + " in." }, side: { c: 1 }, wet: { c: 1 }, kind: { c: 1 } },
     presets: [{}, { R: 15, s: 6, wet: "wet" }, { R: 18 }, { s: 16 }],
     out: { ok: (o, t) => t.v(o), lim: (o) => o.lim + " in.", studMax: (o) => o.studMax + " in.", strain: (o) => o.strain.toFixed(2) + "%", flat: (o) => o.flat.toFixed(2) + " in.", studs: (o) => o.studs, water: (o) => o.water ? o.water + " oz" : "none" }, bad: { ok: (o) => !o.ok }, raw: { ok: (o) => +o.ok } },
+  { id: "sound", model: soundModel, fig: figSound, book: { wall: "plain", gap: 0, src: 75 },
+    inp: { wall: { s: 1 }, gap: { r: [0, 20, 0.5], f: (v) => v + " sq in." }, src: { r: [50, 100, 5], f: (v) => v + " dB" } },
+    presets: [{}, { gap: 9.5 }, { wall: "chan" }, { wall: "chan", gap: 9.5 }, { wall: "both" }],
+    out: { stc: (o) => "STC " + o.stc.toFixed(0), rated: (o) => "STC " + o.rated, hear: (o, t) => t.h[o.speech], rooms: (o, t) => t.r[o.rooms], through: (o) => n0(o.through) + " dB", loud: (o) => n0(o.loud) + "%" }, words: { hear: 1, rooms: 1 } },
 ];
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -50,7 +62,7 @@ function section(p, n) {
       <div class="acts"><button type="button" data-act="reset">${T.reset}</button><button type="button" data-act="peek" aria-pressed="false">${T.bookSetup}</button></div></div>
     <p class="cause" aria-live="polite"></p>
     <table class="res"><thead><tr><th scope="col">${T.result}</th><th scope="col">${T.now}</th><th scope="col">${T.book}</th></tr></thead><tbody>${opt(p.out).map((k) => `<tr data-o="${k}"><th scope="row">${t.out[k]}</th><td class="n"></td><td class="b"></td></tr>`).join("")}</tbody></table></div>
-  <div class="learn"><div><h3>${T.theory}</h3>${t.theory.map((x) => `<p>${x}</p>`).join("")}<p class="eq">${t.eq}</p><dl>${t.sym.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl><p class="lim">${t.lim}</p></div>
+  <div class="learn"><div><h3>${T.theory}</h3>${t.theory.map((x) => `<p>${x}</p>`).join("")}<p class="eq">${t.eq}</p><dl>${t.sym.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl><p class="lim">${t.lim}</p>${t.two ? `<h3 class="oth">${T.other}</h3><p>${t.two}</p>` : ""}</div>
     <div><h3>${T.worked}</h3><ol class="steps"></ol><h3>${T.check}</h3>${quiz("c", t.q, t.qo)}</div></div>
   <p class="recap">${t.recap}${nx ? ` <a href="#${nx.id}">${T.p[nx.id].name}</a>` : ""}</p>
   </div></section>`;
@@ -63,7 +75,7 @@ function wire(p) {
   const draw = (i) => { svg.innerHTML = p.fig(i, p.model(i)); };
   const animate = () => {
     cancelAnimationFrame(raf);
-    const target = peek ? p.book : st, from = { ...shown }, t0 = performance.now(), nums = opt(p.inp).filter((k) => typeof target[k] === "number" && !p.inp[k].c && p.glide !== false && ["joint", "coats", "curve"].includes(p.id));
+    const target = peek ? p.book : st, from = { ...shown }, t0 = performance.now(), nums = opt(p.inp).filter((k) => typeof target[k] === "number" && !p.inp[k].c && p.glide !== false && ["joint", "coats", "curve", "screws", "sound"].includes(p.id));
     const step = (now) => {
       const q = calm.matches ? 1 : Math.min(1, Math.max(0, (now - t0) / 240)), e = 1 - (1 - q) ** 3;
       shown = { ...target }; for (const k of nums) shown[k] = q === 1 ? target[k] : from[k] + (target[k] - from[k]) * e;
@@ -133,9 +145,9 @@ function wire(p) {
 function boot(d = {}) {
   Object.assign(state, d.state || {});
   $("#lede").textContent = T.lede; $("h1").textContent = T.title;
-  $("#nav").innerHTML = DEF.map((p, k) => `<a href="#${p.id}"><b>${k + 1}</b><span>${T.p[p.id].name}</span></a>`).join("");
+  $("#nav").innerHTML = DEF.map((p, k) => `<a href="#${p.id}"><b>${k + 1}</b><span>${T.p[p.id].nav}</span></a>`).join("");
   $("#main").innerHTML = DEF.map(section).join("");
-  $("#end").innerHTML = `<div class="in ends"><div><h2>${T.safetyT}</h2><ul>${T.safety.map((x) => `<li>${x}</li>`).join("")}</ul></div><div><h2>${T.coverT}</h2><table class="cov"><tbody>${T.cover.map((r) => `<tr><th scope="row">${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</tbody></table><h3>${T.leftT}</h3><p>${T.left}</p><h3>${T.mismatchT}</h3><p>${T.mismatch}</p></div></div>`;
+  $("#end").innerHTML = `<div class="in ends"><div><h2>${T.safetyT}</h2><ul>${T.safety.map((x) => `<li>${x}</li>`).join("")}</ul></div><div><h2>${T.coverT}</h2><table class="cov"><tbody>${T.cover.map((r) => `<tr><th scope="row">${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</tbody></table><h3>${T.leftT}</h3><p>${T.left}</p><h3>${T.mismatchT}</h3><ul>${T.mismatch.map((x) => `<li>${x}</li>`).join("")}</ul></div></div>`;
   DEF.forEach(wire);
   if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 }

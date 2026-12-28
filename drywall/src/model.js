@@ -102,3 +102,31 @@ function curveModel({ R, s, side, wet, kind }) {
   return { lim, studMax, okR: R >= lim, okS: s <= studMax, ok: R >= lim && s <= studMax, arc, bays, step, studs: bays + 1,
     flat: R * (1 - Math.cos(s / (2 * R))), turn: s / R * 180 / Math.PI, strain: 0.25 / (2 * R) * 100, limStrain: 0.25 / (2 * lim) * 100, water: wet === "wet" ? 30 : 0 };
 }
+
+/* 7. One screw: does it hold, and what does it meet? Inches. */
+function screwModel({ t1, t2, frame, len, cable, plate }) {
+  const t = t1 + t2, bite = t2 > 0 ? 7 / 8 : frame === "wood" ? 5 / 8 : 3 / 8, min = t + bite, pen = Math.max(0, len - t);
+  const holds = len >= min - EPS, shield = plate === "yes", hit = !shield && pen >= cable - EPS, needPlate = cable < 1.25 - EPS;
+  return { t, bite, min, pen, holds, hit, needPlate, miss: Math.max(0, cable - pen), shield,
+    state: hit ? "hit" : !holds ? "short" : needPlate && !shield ? "plate" : "ok" };
+}
+
+/* 8. Finish level, then paint. */
+const FINISH = { attic: 1, tile: 2, heavy: 3, flat: 4, gloss: 5 };
+function finishModel({ use, light, L, H, coats, cover }) {
+  const level = use === "flat" && light === "harsh" ? 5 : FINISH[use], painted = level >= 3, area = L * H;
+  return { level, painted, area, screwCoats: [0, 0, 1, 2, 3, 3][level], paint: painted ? area * coats / cover : 0, primer: painted ? area / cover : 0,
+    cans: painted ? Math.ceil(area * coats / cover - EPS) : 0, primerCans: painted ? Math.ceil(area / cover - EPS) : 0 };
+}
+
+/* 9. Sound through a 96 sq ft wall. Ratings are the book's; the gap is added. */
+const WALLS = {
+  plain: { stc: 35, f: "single", a: [0.5], b: [0.5] }, one: { stc: 38, f: "single", a: [0.5], b: [0.5, 0.625] }, both: { stc: 40, f: "single", a: [0.625, 0.5], b: [0.5, 0.625] },
+  ins: { stc: 39, f: "single", a: [0.5], b: [0.5], ins: 1 }, stag: { stc: 50, f: "stagger", a: [0.625], b: [0.625], ins: 1 }, board: { stc: 50, f: "single", a: [0.625, -0.5], b: [-0.5, 0.625], ins: 1 },
+  chan: { stc: 52, f: "single", a: [0.625], b: [0.625], ins: 1, chan: 1 }, steel: { stc: 40, f: "steel", a: [0.625], b: [0.625] }, steel2: { stc: 48, f: "steel", a: [0.5], b: [0.5, 0.5], ins: 1 } };
+function soundModel({ wall, gap, src }) {
+  const w = WALLS[wall], f = gap / (96 * 144), stc = -10 * Math.log10((1 - f) * 10 ** (-w.stc / 10) + f);
+  const r = Math.round(stc);
+  return { rated: w.stc, stc, lost: w.stc - stc, through: Math.max(0, src - stc), loud: 100 * 2 ** (-(stc - 35) / 10), f,
+    speech: r >= 50 ? 3 : r >= 42 ? 2 : r > 35 ? 1 : 0, rooms: r >= 60 ? 3 : r >= 40 ? 2 : r >= 35 ? 1 : 0 };
+}

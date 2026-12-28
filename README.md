@@ -2,4 +2,4 @@
 
 Interactive construction lessons. Each lesson has its own folder; open its `index.html` in a browser.
 
-- [`drywall/`](drywall/): six problems from Myron Ferguson, *Drywall: Professional Techniques for Walls & Ceilings*
+- [`drywall/`](drywall/): nine problems from Myron Ferguson, *Drywall: Professional Techniques for Walls & Ceilings*, and Black & Decker, *Working with Drywall*

@@ -24,7 +24,7 @@ background-image:repeating-linear-gradient(90deg,var(--tape-ink) 0 1px,transpare
 .quiz legend{font-weight:600;margin-bottom:8px}.quiz button{text-align:start;background:none;border:1px solid var(--soft);border-radius:2px;padding:8px 14px;min-height:44px;cursor:pointer;margin:0 8px 8px 0}
 .quiz button:hover{background:var(--field)}.quiz button[aria-pressed=true]{font-weight:600;border-color:currentColor;box-shadow:inset 0 0 0 1px currentColor}.quiz .good::after{content:" ✓"}.quiz .bad{color:var(--red)}.quiz .bad::after{content:" ✗"}.fb{margin-top:4px;max-width:62ch}
 .bench{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);background:var(--field);margin:0 calc(-1*clamp(0px,1.5vw,16px))}
-.stage{padding:14px 14px 12px}.stage.peek{box-shadow:inset 0 0 0 3px var(--blue)}.stage{overflow:hidden}
+.stage{padding:14px 14px 12px;display:flex;flex-direction:column;justify-content:center}.stage.peek{box-shadow:inset 0 0 0 3px var(--blue)}.stage{overflow:hidden}
 .note{font-size:15px;color:var(--soft);line-height:1.4;padding:0 6px;max-width:80ch}
 .panel{padding:18px 20px 16px;display:flex;flex-direction:column;gap:13px;border-inline-start:1px solid var(--rule)}
 .presets{display:flex;flex-wrap:wrap;gap:6px}.presets button,.acts button{background:var(--page);border:1px solid var(--rule);padding:6px 11px;min-height:40px;cursor:pointer;font-size:15px;line-height:1.15;border-radius:2px;text-align:start}
@@ -58,4 +58,8 @@ dl div{display:grid;grid-template-columns:5em 1fr;gap:12px;padding:2px 0}dt{font
 @media(max-width:900px){.intro,.bench,.learn,.ends{grid-template-columns:minmax(0,1fr)}.panel{border-inline-start:0;border-top:1px solid var(--rule);order:2}.stage{padding:8px 4px 10px}.stage svg{width:116%;margin-inline-start:-8%}.cause{order:3}.res{order:4}.res th,.res td{padding:8px 10px}.prob{padding:32px 0}body{font-size:16px}}
 @media(max-width:900px){.bench{margin-inline:-16px}.stage{display:contents}.stage svg{width:100%;margin:0;position:sticky;top:48px;z-index:2;background:var(--field);border-bottom:1px solid var(--rule)}.stage.peek svg{box-shadow:inset 0 0 0 3px var(--blue)}.note{order:1;padding:10px 20px 14px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-#coats .iso-face-text[data-tone]{fill:var(--tape-ink)}
+#finish .tapetext .iso-face-text[data-tone],#coats .iso-face-text[data-tone]{fill:var(--tape-ink)}
+.oth{margin-top:20px}.dim{opacity:.55}.steelface{fill:var(--anatomy-mid)}#sound .iso-line[data-tone="blue"]{stroke-width:1.6px}
+.wool>.iso-top,.wool>.iso-shade{fill:var(--damp)}.brd>.iso-top,.brd>.iso-shade{fill:var(--mudcut)}
+.f-face.cable{fill:var(--tape)}.f-face.ink{fill:var(--ink)}
+.eq sup{line-height:0;font-size:.7em}

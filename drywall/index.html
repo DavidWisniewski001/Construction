@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive drywall lesson</title>
-<meta name="claude:search" content="An interactive drywall lesson built from problems in Myron Ferguson's drywall book. Learners change wall length, joist spacing, compound width, drying time and curve radius and watch isometric figures, results and worked math update. Also a drywall estimating explainer and hanging and taping trainer.">
+<meta name="claude:search" content="An interactive drywall lesson built from problems in two drywall books, Myron Ferguson's and Black and Decker's. Learners change wall length, joist spacing, screw length, compound width, drying time, finish level, curve radius and soundproofing and watch isometric figures, results and worked math update. Also a drywall estimating explainer and hanging and taping trainer.">
 <style>
 .iso{
   --anatomy-page:#0b0b0b;--anatomy-card:#131313;--anatomy-text:#a3a3a3;--anatomy-strong:#e6e6e6;--anatomy-muted:#6e6e6e;
@@ -141,7 +141,7 @@ background-image:repeating-linear-gradient(90deg,var(--tape-ink) 0 1px,transpare
 .quiz legend{font-weight:600;margin-bottom:8px}.quiz button{text-align:start;background:none;border:1px solid var(--soft);border-radius:2px;padding:8px 14px;min-height:44px;cursor:pointer;margin:0 8px 8px 0}
 .quiz button:hover{background:var(--field)}.quiz button[aria-pressed=true]{font-weight:600;border-color:currentColor;box-shadow:inset 0 0 0 1px currentColor}.quiz .good::after{content:" ✓"}.quiz .bad{color:var(--red)}.quiz .bad::after{content:" ✗"}.fb{margin-top:4px;max-width:62ch}
 .bench{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);background:var(--field);margin:0 calc(-1*clamp(0px,1.5vw,16px))}
-.stage{padding:14px 14px 12px}.stage.peek{box-shadow:inset 0 0 0 3px var(--blue)}.stage{overflow:hidden}
+.stage{padding:14px 14px 12px;display:flex;flex-direction:column;justify-content:center}.stage.peek{box-shadow:inset 0 0 0 3px var(--blue)}.stage{overflow:hidden}
 .note{font-size:15px;color:var(--soft);line-height:1.4;padding:0 6px;max-width:80ch}
 .panel{padding:18px 20px 16px;display:flex;flex-direction:column;gap:13px;border-inline-start:1px solid var(--rule)}
 .presets{display:flex;flex-wrap:wrap;gap:6px}.presets button,.acts button{background:var(--page);border:1px solid var(--rule);padding:6px 11px;min-height:40px;cursor:pointer;font-size:15px;line-height:1.15;border-radius:2px;text-align:start}
@@ -175,7 +175,11 @@ dl div{display:grid;grid-template-columns:5em 1fr;gap:12px;padding:2px 0}dt{font
 @media(max-width:900px){.intro,.bench,.learn,.ends{grid-template-columns:minmax(0,1fr)}.panel{border-inline-start:0;border-top:1px solid var(--rule);order:2}.stage{padding:8px 4px 10px}.stage svg{width:116%;margin-inline-start:-8%}.cause{order:3}.res{order:4}.res th,.res td{padding:8px 10px}.prob{padding:32px 0}body{font-size:16px}}
 @media(max-width:900px){.bench{margin-inline:-16px}.stage{display:contents}.stage svg{width:100%;margin:0;position:sticky;top:48px;z-index:2;background:var(--field);border-bottom:1px solid var(--rule)}.stage.peek svg{box-shadow:inset 0 0 0 3px var(--blue)}.note{order:1;padding:10px 20px 14px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-#coats .iso-face-text[data-tone]{fill:var(--tape-ink)}
+#finish .tapetext .iso-face-text[data-tone],#coats .iso-face-text[data-tone]{fill:var(--tape-ink)}
+.oth{margin-top:20px}.dim{opacity:.55}.steelface{fill:var(--anatomy-mid)}#sound .iso-line[data-tone="blue"]{stroke-width:1.6px}
+.wool>.iso-top,.wool>.iso-shade{fill:var(--damp)}.brd>.iso-top,.brd>.iso-shade{fill:var(--mudcut)}
+.f-face.cable{fill:var(--tape)}.f-face.ink{fill:var(--ink)}
+.eq sup{line-height:0;font-size:.7em}
 </style></head><body class="iso" data-theme="light">
 <header class="top"><div class="in"><h1>Drywall you can test before you hang it</h1><p id="lede"></p></div></header>
 <nav id="nav" aria-label="Problems"></nav><main id="main"></main><footer id="end"></footer>
@@ -961,6 +965,34 @@ function curveModel({ R, s, side, wet, kind }) {
     flat: R * (1 - Math.cos(s / (2 * R))), turn: s / R * 180 / Math.PI, strain: 0.25 / (2 * R) * 100, limStrain: 0.25 / (2 * lim) * 100, water: wet === "wet" ? 30 : 0 };
 }
 
+/* 7. One screw: does it hold, and what does it meet? Inches. */
+function screwModel({ t1, t2, frame, len, cable, plate }) {
+  const t = t1 + t2, bite = t2 > 0 ? 7 / 8 : frame === "wood" ? 5 / 8 : 3 / 8, min = t + bite, pen = Math.max(0, len - t);
+  const holds = len >= min - EPS, shield = plate === "yes", hit = !shield && pen >= cable - EPS, needPlate = cable < 1.25 - EPS;
+  return { t, bite, min, pen, holds, hit, needPlate, miss: Math.max(0, cable - pen), shield,
+    state: hit ? "hit" : !holds ? "short" : needPlate && !shield ? "plate" : "ok" };
+}
+
+/* 8. Finish level, then paint. */
+const FINISH = { attic: 1, tile: 2, heavy: 3, flat: 4, gloss: 5 };
+function finishModel({ use, light, L, H, coats, cover }) {
+  const level = use === "flat" && light === "harsh" ? 5 : FINISH[use], painted = level >= 3, area = L * H;
+  return { level, painted, area, screwCoats: [0, 0, 1, 2, 3, 3][level], paint: painted ? area * coats / cover : 0, primer: painted ? area / cover : 0,
+    cans: painted ? Math.ceil(area * coats / cover - EPS) : 0, primerCans: painted ? Math.ceil(area / cover - EPS) : 0 };
+}
+
+/* 9. Sound through a 96 sq ft wall. Ratings are the book's; the gap is added. */
+const WALLS = {
+  plain: { stc: 35, f: "single", a: [0.5], b: [0.5] }, one: { stc: 38, f: "single", a: [0.5], b: [0.5, 0.625] }, both: { stc: 40, f: "single", a: [0.625, 0.5], b: [0.5, 0.625] },
+  ins: { stc: 39, f: "single", a: [0.5], b: [0.5], ins: 1 }, stag: { stc: 50, f: "stagger", a: [0.625], b: [0.625], ins: 1 }, board: { stc: 50, f: "single", a: [0.625, -0.5], b: [-0.5, 0.625], ins: 1 },
+  chan: { stc: 52, f: "single", a: [0.625], b: [0.625], ins: 1, chan: 1 }, steel: { stc: 40, f: "steel", a: [0.625], b: [0.625] }, steel2: { stc: 48, f: "steel", a: [0.5], b: [0.5, 0.5], ins: 1 } };
+function soundModel({ wall, gap, src }) {
+  const w = WALLS[wall], f = gap / (96 * 144), stc = -10 * Math.log10((1 - f) * 10 ** (-w.stc / 10) + f);
+  const r = Math.round(stc);
+  return { rated: w.stc, stc, lost: w.stc - stc, through: Math.max(0, src - stc), loud: 100 * 2 ** (-(stc - 35) / 10), f,
+    speech: r >= 50 ? 3 : r >= 42 ? 2 : r > 35 ? 1 : 0, rooms: r >= 60 ? 3 : r >= 40 ? 2 : r >= 35 ? 1 : 0 };
+}
+
 /* END MODELS */
 /* Every word on the page. To add a language, add a second object with the same keys. */
 const fr = (x, d = 64) => { const n = Math.round(x * d); if (!n) return "0"; const w = Math.trunc(n / d); let a = Math.abs(n % d), b = d; while (a && a % 2 === 0) { a /= 2; b /= 2; } return (w || !a ? (n < 0 && !w ? "−" : "") + w : n < 0 ? "−" : "") + (a ? (w ? " " : "") + a + "/" + b : ""); };
@@ -970,25 +1002,27 @@ const clock = (h) => { const c = Math.round((h % 24) * 60) / 60, H = Math.floor(
 const orderText = (o) => o.map((q) => q.n + " × " + q.len + " ft").join(", ");
 const T = {
   title: "Drywall you can test before you hang it",
-  lede: "Six problems from Myron Ferguson's Drywall: Professional Techniques for Walls & Ceilings. Change a wall, a joist or a coat of compound and see what it does to the rest of the job.",
+  lede: "Nine problems from two books: Myron Ferguson's Drywall: Professional Techniques for Walls & Ceilings, and Black & Decker's Working with Drywall. Change a wall, a screw or a coat of compound and see what it does to the rest of the job.",
+  other: "The other book",
   navLabel: "Problems", bookSetup: "Show the book's setup", mySetup: "Back to my settings", reset: "Reset to the book", now: "Now", book: "Book", result: "Result", worked: "Worked with your numbers", presets: "Try",
   problem: "The problem", predict: "Predict", theory: "Why it happens", check: "Check yourself", up: "up", down: "down", so: "so", same: "No change", nothing: "Move a control to see what it affects.", noEffect: "Nothing else changed.", right: "Right.", wrong: "Not quite.", added: "Added, not from the book", next: "Next",
   now_: (l, v) => l + " is now " + v,
   safetyT: "Before you use this on a job",
-  safety: ["This lesson is for learning. The book dates from the mid-1990s, so check current building code and the panel maker's data sheet before you order or hang, above all for fire-rated walls and wet areas.",
+  safety: ["This lesson is for learning. Ferguson's book dates from the mid-1990s and Black & Decker's from 2009, so check current building code and the panel maker's data sheet before you order or hang, above all for fire-rated walls and wet areas.",
     "Sanding: the book calls for a snug dust mask approved for the dust, and goggles. Seal off finished rooms.",
     "Cutting boxes with a router: power off first, wires pushed back clear of the bit.",
-    "Fire-rated panels: fasteners no more than 8 in. apart on every framing member, or the panel can come off early in a fire (p. 105).",
-    "In an old house, have dust-making work checked for lead paint and asbestos first. That warning is added; the book pages used here don't cover it."],
+    "Wires or pipes less than 1¼ in. from the front of a stud: fit a steel protector plate before you hang the sheet (Black & Decker p. 36).",
+    "Fire-rated panels: fasteners no more than 8 in. apart on every framing member, or the panel can come off early in a fire (Ferguson p. 105).",
+    "In an old house, have dust-making work checked for lead paint and asbestos first. Black & Decker warns that popcorn ceilings in houses built before 1980 may contain asbestos (p. 150); the wider warning is added."],
   coverT: "What this covers",
-  cover: [["Seams on a wall", "Ch. 1", "pp. 9, 11–12"], ["Ordering a room", "Ch. 1–2", "pp. 14–18, 38"], ["Ceiling spacing and screws", "Ch. 1, 3", "pp. 3–6, 9, 48, 52, 105"], ["Flattening a seam", "Ch. 1, 4, 6", "pp. 3, 67, 76–77, 83, 102–103"], ["Timing three coats", "Ch. 2, 4", "pp. 36–37, 61–62, 74, 79, 84"], ["Bending round a curve", "Ch. 1, 6", "pp. 4, 8, 97–99"]],
-  leftT: "Not built yet", left: "Gable-end cuts (p. 58), adhesive and floating corners (pp. 49–53), sanding (Ch. 5), rounded corners, archways, sound channel and cement board (Ch. 6), repairs (Ch. 7), and paint and texture (Ch. 8).",
-  mismatchT: "Where the book disagrees with itself",
-  mismatch: "Page 55 says standing sheets on end adds up to 25% more seam. The book's own drawing on page 12 goes from 12 ft to 16 ft, which is 33% more. The 25% figure is right the other way round: 12 ft is 25% less than 16 ft. This lesson uses the measured lengths.",
+  cover: [["Seams on a wall", "Ferguson 9, 11–12", "B&D 34–35, 48"], ["Ordering a room", "Ferguson 14–18, 38", "B&D 22, 35"], ["Ceiling spacing and screws", "Ferguson 3–6, 9, 48, 52, 105", "B&D 47, 87"], ["Screws and hidden cables", "", "B&D 20, 36, 47"], ["Flattening a seam", "Ferguson 3, 67, 76–77, 83, 102–103", "B&D 57, 61, 75, 78"], ["Timing three coats", "Ferguson 36–37, 61–62, 74, 79, 84", "B&D 24, 68"], ["Finish level and paint", "Ferguson 121", "B&D 62–63, 98"], ["Bending round a curve", "Ferguson 4, 8, 97–99", "B&D 110, 112–113"], ["Quieting a wall", "Ferguson 106", "B&D 124–127, 130"]],
+  leftT: "Not built yet", left: "Gable-end cuts, adhesive and floating corners, sanding, rounded corners, archways, domes, soffits, cement board, garages and basements, textures and veneer plaster, and repairs.",
+  mismatchT: "Where the books disagree",
+  mismatch: ["<b>Which face to wet for a curve.</b> Ferguson wets the side that gets squeezed (p. 98). Black & Decker wets the side that gets stretched (p. 113). Those are opposite faces, so follow the panel maker's instructions.", "<b>Texture on ⅝ in. ceilings.</b> Ferguson stops at 16 in. joists (p. 3). Black & Decker's table allows 24 in., hung across the joists (p. 87).", "<b>Screws at 24 in. framing.</b> Ferguson: 10 in. on ceilings, 16 in. on walls (p. 48). Black & Decker: 12 in. on both (p. 47).", "<b>Studs behind a curve.</b> Black & Decker wants 6 in. for any radius under 3 ft (p. 113), but repeats Ferguson's 9 in. for flexible sheet at 32 in. (p. 110).", "<b>Upright sheets.</b> Ferguson says they add up to 25% more seam (p. 55), but his drawing goes from 12 ft to 16 ft, which is 33% more. Black & Decker words it correctly: laying them flat cuts taping by 25% (p. 34).", "Where they differ, the tighter limit is the safer choice until you have the maker's data sheet."],
 };
 T.p = {
   seams: {
-    name: "Seams on a wall", ref: "Ch. 1, drawing on p. 11; orientation p. 12; 54 in. sheets p. 9",
+    nav: "Seams", name: "Seams on a wall", ref: "Ferguson, Ch. 1, drawing on p. 11; orientation p. 12; 54 in. sheets p. 9",
     story: "A wall is 8 ft high and 20 ft long. You could cover it with four 10 ft sheets. The book orders two 16s and one 8 instead. Why pay for awkward 16 ft sheets?",
     ask: "You switch from 16 ft sheets to 10 ft sheets and stagger the rows by half a sheet. How many end-to-end (butted) seams will the wall have?", opts: ["Still 2", "3", "4"], ans: 1,
     why: "The bottom row starts with a half sheet, so it has two butted seams and the top row has one. One of the three lands at the center of the wall, where it shows most. Press “10 ft, staggered” to see it.",
@@ -1004,12 +1038,13 @@ T.p = {
     lim: "The half-sheet layout can add one more seam than the formula, because its second row starts with a half sheet. Added check: with studs at 16 in., a butted seam has to fall on a stud. 16 ft and 8 ft do; 10 ft and 14 ft fall mid-bay, so you'd cut the sheet back. The model doesn't trim for that.",
     steps: (i, o) => i.lay === "upright" ? [`Sheets stand side by side: ${n1(i.L)} ft ÷ ${i.wid / 12} ft, rounded up, is <b>${o.sheets} sheets</b>.`, `${o.sheets} sheets have ${o.sheets - 1} seams between them, each ${i.H} ft tall: <b>${n1(o.tapFt)} ft of tapered seam</b>.`, `Laid flat, ${Math.ceil(i.H / (i.wid / 12) - 1e-9)} rows would need ${(Math.ceil(i.H / (i.wid / 12) - 1e-9) - 1) * i.L} ft, plus any butted seams.`]
       : [`Rows: ${i.H} ft ÷ ${i.wid / 12} ft, rounded up, is <b>${o.rows}</b>. Tapered seam: ${o.rows - 1} × ${i.L} ft = <b>${n1(o.tapFt)} ft</b>.`, `Along the wall: ${i.L} ÷ ${i.len} = ${(i.L / i.len).toFixed(2)}, so ${Math.ceil(i.L / i.len - 1e-9)} pieces and ${Math.ceil(i.L / i.len - 1e-9) - 1} butted seam${Math.ceil(i.L / i.len - 1e-9) === 2 ? "" : "s"} in a row that starts with a full sheet.`, `Whole wall: <b>${o.nButt} butted</b>, ${n1(o.buttFt)} ft in all.`, `Order ${orderText(o.order)}: ${n1(o.area)} sq ft for a ${n1(o.wallArea)} sq ft wall.`],
+    two: "Black & Decker works the 8 × 12 ft wall and gets the same 12 ft and 16 ft of tape (p. 34). It adds two rules: never butt a tapered edge against cut ends, and bevel cut ends by about ⅛ in. so the paper doesn't ridge (p. 48).",
     q: "A 12 ft wall is 9 ft high. Laid flat, 48 in. sheets need two tapered seams, 24 ft in all. What do 54 in. sheets need?", qo: ["24 ft", "18 ft", "12 ft"], qa: 2,
     qw: ["Two rows of 4½ ft reach 9 ft, so there is one seam between them, 12 ft long.", "Count rows first: 9 ÷ 4½ is exactly 2, so there is one seam and it runs the length of the wall, 12 ft."],
     recap: "Longest sheets, fewest butted seams, staggered and away from the center. Next: turn the layout into an order.",
   },
   room: {
-    name: "Ordering a room", ref: "Ch. 1, sample room estimate p. 14; quick method p. 18; coverage p. 38",
+    nav: "Room order", name: "Ordering a room", ref: "Ferguson, Ch. 1, sample room estimate p. 14; quick method p. 18; coverage p. 38",
     story: "A room measures 15 ft 4 in. by 11 ft 4 in. with 8 ft walls, a window in a long wall and a door in a short one. List the sheets, then the screws and compound to finish it.",
     ask: "The room is about 600 sq ft of wall and ceiling before you take out openings. Roughly how much ready-mixed compound will three coats take?", opts: ["About 2 gallons", "About 7 gallons", "About 20 gallons"], ans: 1,
     why: "The book allows 11 gallons per 1,000 sq ft of drywall for all three coats. 632 sq ft works out at 7 gallons, so two 5-gallon pails.",
@@ -1024,12 +1059,13 @@ T.p = {
     sym: [["L, W", "wall lengths, 8 to 16 ft"], ["door", "33 in. wide, taken from the drawing at the top of p. 14"], ["3.5", "sq ft of drywall per sq ft of living-area floor"]],
     lim: "The model stops at 16 ft because a longer wall needs butted seams, which is the first problem. The 3.5 rule leaves out garages; the book adds those separately.",
     steps: (i, o) => [`Long walls ${ftin(i.L)} → ${o.l} ft sheets, two rows on two walls: <b>4 × ${o.l} ft</b>.`, `Short walls ${ftin(i.W)} → ${o.w} ft: 2 on the plain wall and 1 above the door, <b>3 × ${o.w} ft</b>. Beside the door, ${ftin(i.W)} less 33 in. needs only <b>1 × ${o.doorWall} ft</b>.`, `Ceiling: <b>${o.ceil.n} × ${o.ceil.len} ft</b>, 4 ft at a time.`, `Total ${orderText(o.order)} = <b>${n0(o.area)} sq ft</b>.`, `Quick check: ${n1(o.floor)} sq ft of floor × 3.5 = ${n0(o.rough)} sq ft, ${n0(Math.abs(o.rough - o.area) / o.area * 100)}% ${o.rough < o.area ? "under" : "over"} the counted order.`],
+    two: "Black & Decker allows 10 gallons of ready-mix per 1,000 sq ft, against Ferguson's 11, and the same 80 lb of drying powder. It adds 375 ft of tape per 1,000 sq ft and 10 to 15% for waste (p. 22). Its quick count for 4 × 8 sheets: wall length ÷ 4, less half a sheet per door and a quarter per window (p. 35).",
     q: "The book's whole-house order is 40 eights, 90 tens, 39 twelves, 31 fourteens and 10 sixteens. How many square feet is that?", qo: ["8,764", "9,128", "6,944"], qa: 1,
     qw: ["1,280 + 3,600 + 1,872 + 1,736 + 640 = 9,128 sq ft. The quick method gave 8,764, about 4% low.", "Multiply each count by length × 4 and add: 1,280 + 3,600 + 1,872 + 1,736 + 640 = 9,128. The other two numbers are steps in the quick method."],
     recap: "Round each wall up, count sheets, and scale the rest from the square footage. Next: will those sheets stay flat overhead?",
   },
   ceiling: {
-    name: "Ceiling spacing and screws", ref: "Ch. 1 tables pp. 3–6 and 9; fastener table p. 48; grain test p. 52; fire code p. 105",
+    nav: "Ceilings", name: "Ceiling spacing and screws", ref: "Ferguson, Ch. 1 tables pp. 3–6 and 9; fastener table p. 48; grain test p. 52; fire code p. 105",
     story: "Joists are 24 in. apart. The ceiling gets ½ in. sheets, hung across the joists. The table allows it. Then the owner asks for a water-based texture.",
     ask: "Keep ½ in. sheets and move the joists from 16 in. to 24 in. apart. How much more does the sheet want to sag between them?", opts: ["About 1.5 times", "About 2 times", "About 5 times"], ans: 2,
     why: "Sag grows with the fourth power of the span: (24 ÷ 16)⁴ is 5.1. That is why a small change in joist spacing matters so much.",
@@ -1044,12 +1080,13 @@ T.p = {
     sym: [["s", "joist spacing, in."], ["t", "sheet thickness, in."], ["index", "sag compared with ½ in. sheet at 16 in."]],
     lim: "The index is added, not from the book. It assumes the same gypsum in every sheet, hung across the joists, dry. It can't show the help from high-strength core, or the extra sag along the joists: the picture draws that 1.6 times deeper as a sketch only. The book gives no along-the-joists limit for the high-strength and fire-resistant sheets, so the model uses 16 in.; for moisture-resistant it keeps 12 in.",
     steps: (i, o) => [`Limit for this sheet, direction and finish: <b>${o.limit} in.</b> You have ${i.s} in., so ${o.ok ? "it is allowed." : "<b>it is not allowed.</b>"}`, `Index: (${i.s}/16)⁴ × (0.5/${o.t})² = ${((i.s / 16) ** 4).toFixed(2)} × ${((0.5 / o.t) ** 2).toFixed(2)} = <b>${o.sag.toFixed(2)}</b>${o.run === 144 ? ", and more in this weaker direction" : ""}.`, `Joists touched: ${o.across} ÷ ${i.s} + 1 = <b>${o.lines}</b>.`, `Screws on each: ${o.run} in. at ${o.gap} in. or less, both ends included, is <b>${o.per}</b>. Sheet total ${o.lines} × ${o.per} = <b>${o.screws}</b>.`],
+    two: "Black & Decker keeps screws at 12 in. for both 16 and 24 in. joists (p. 47), where Ferguson tightens to 10 in. For texture it allows ⅝ in. sheets on 24 in. joists, keeps ½ in. at 16 in., rules out ⅜ in., and wants every sheet across the joists (p. 87). The figure uses Ferguson's tighter limits.",
     q: "A garage ceiling has joists at 24 in. and must have a one-hour rating. Which sheet and screw spacing does the book call for?", qo: ["½ in. fire-resistant, 12 in.", "⅝ in. fire-resistant, 8 in.", "⅝ in. fire-resistant, 10 in."], qa: 1,
     qw: ["⅝ in. carries the 60-minute rating and suits 24 in. joists. The 8 in. fastener limit keeps the sheet up in a fire.", "½ in. fire-resistant is rated 45 minutes. For a single fire-rated layer the fasteners go 8 in. apart or closer, not the usual 10 in. for 24 in. joists."],
-    recap: "Span matters most, then thickness, direction and moisture. Next: make the seams between the sheets disappear.",
+    recap: "Span matters most, then thickness, direction and moisture. Next: the screw itself.",
   },
   joint: {
-    name: "Flattening a seam", ref: "Ch. 4, crowned seams p. 77; first coat p. 67; sheet edge p. 3; back-blocking pp. 102–103",
+    nav: "Flat seams", name: "Flattening a seam", ref: "Ferguson, Ch. 4, crowned seams p. 77; first coat p. 67; sheet edge p. 3; back-blocking pp. 102–103",
     story: "Two sheet ends meet on a joist with no taper to hide the tape. You hold a trowel edge across the seam after the second coat. If the gap at either side is over 1/16 in., the seam will show. How wide must the compound go?",
     ask: "The gap is just over 1/16 in. with compound 12 in. wide. What fixes it without raising the center?", opts: ["Add another layer over the center", "Spread the compound wider", "Sand the edges harder"], ans: 1,
     why: "The hump stays the same height, but a wider spread makes the slope gentler, so less gap shows under a trowel of the same length.",
@@ -1064,12 +1101,13 @@ T.p = {
     lim: "Added: the straight-sided slope, the 14 in. test edge and the 5/64 in. starting build-up. The 1/16 in. limit and the 12, 18 and 24 in. widths are the book's. Real compound is feathered in a curve, and the recess is drawn as a flat step 2½ in. wide each side.",
     steps: (i, o) => o.crown < -1e-9 ? [`Crown: ${fr(i.b)} − ${fr(i.r)} = <b>${fr(o.crown)} in.</b>, below the face.`, `The trowel bridges the recess, leaving a <b>${fr(o.hollow)} in. hollow</b>. Repeat the second and third coats (p. 83).`]
       : [`Crown: ${fr(i.b)} − ${fr(i.r)} = <b>${fr(o.crown)} in.</b>`, i.W / 2 <= 7 ? `The compound ends inside the trowel's 7 in. reach, so the gap is the whole crown: <b>${o.gap.toFixed(3)} in.</b>` : `Gap: ${o.crown.toFixed(3)} × 7 ÷ ${i.W / 2} = <b>${o.gap.toFixed(3)} in.</b>, against a limit of 0.0625 in.`, o.need > 14 ? `This crown passes once the compound is at least <b>${n1(o.need)} in. wide</b>.` : "A crown of 1/16 in. or less passes at any width.", `Slope: ${o.slope.toFixed(2)}°.`],
+    two: "Black & Decker uses the same 1/16 in. test (p. 78). It feathers butted seams 8 to 10 in. each side (p. 75) and ends with a 12 in. knife on each side, 24 in. in all (p. 61). Its shop-made back blocker is ¾ in. plywood with ¼ in. strips (p. 57).",
     q: "Back-blocking bows a butted joint in by about ⅛ in. before taping. Why does that make it easier to hide?", qo: ["It makes the joint stronger", "It creates the recess that cut ends lack", "It lets you skip the tape"], qa: 1,
     qw: ["The recess gives the tape and compound somewhere to sit, so the crown can go to zero, as on a tapered edge.", "Strength is a bonus, and the tape is still needed. What hides the joint is the recess: r goes from 0 to about ⅛ in., so c = b − r shrinks."],
     recap: "Recess hides thickness; width hides what's left. Next: when each coat can go on.",
   },
   coats: {
-    name: "Timing three coats", ref: "Ch. 2 pp. 36–37; Ch. 4 pp. 61–62, 74 and 79; cracking p. 84",
+    nav: "Coats", name: "Timing three coats", ref: "Ferguson, Ch. 2 pp. 36–37; Ch. 4 pp. 61–62, 74 and 79; cracking p. 84",
     story: "Each coat takes your crew an 8-hour day. With drying-type compound the book's author tapes on Monday, fills on Tuesday and finishes on Wednesday. The builder asks if faster-setting compound would save a day.",
     ask: "Use setting-type compound that hardens in 3½ hours for the first two coats. Each coat still takes 8 hours to apply. How many days do you save?", opts: ["None", "One", "Two"], ans: 0,
     why: "The first coat uses the whole day, so the second waits for morning anyway. The chemistry only pays when a coat is short enough to fit two in a day, or when the room is cold.",
@@ -1085,12 +1123,13 @@ T.p = {
     sym: [["wait", "D for drying type, S for setting type"], ["h", "hours to apply one coat"], ["55 °F", "lowest for drying type"], ["45 °F", "lowest for setting type"]],
     lim: "The third coat is always a drying type here, as the book advises, so it needs 55 °F. The book gives 24 hours under good conditions but no formula for cold or damp air, so set D yourself. Changing T doesn't change D. The 8 am to 4 pm shift, working every day, is added.",
     steps: (i, o) => [`Coldest allowed for the first two coats: <b>${o.min12} °F</b>. For the third: 55 °F. Room: ${i.T} °F.`, ...(o.okay[0] ? [`Coat 1 starts day 1, 8 am. Ready after ${n1(o.wait)} h of waiting or ${i.h} h of work, whichever is later.`, `Coat 2 fits in from <b>${clock(o.starts[1])}</b>.`] : ["Nothing can go on until the room is warmer."]), ...(o.okay[2] ? [`Coat 3 fits in from <b>${clock(o.starts[2])}</b>. Add ${i.dry} h to dry: sanding from <b>${clock(o.sand)}</b>.`] : o.okay[0] ? ["Coat 3 has to wait until the room reaches 55 °F."] : [])],
+    two: "Black & Decker plans on a day per coat, three days in all, with setting type for the tape coat and all-purpose for the other two (p. 68). It gives setting times of 45 minutes to 6 hours (p. 24), against Ferguson's 20 minutes to 6 hours.",
     q: "A second coat goes over a first coat that is still damp. What does the book warn about?", qo: ["The paint will peel", "Shrinkage and cracks where the compound is thickest", "The compound will set too fast"], qa: 1,
     qw: ["The trapped water has to leave later. The compound shrinks as it goes and cracks at the thick spots.", "Slow drying is the problem, not fast setting. A damp first coat shrinks under the second and the thick areas crack."],
-    recap: "Wait for the slowest thing: the clock, the crew or the thermometer. Next: a wall that isn't flat at all.",
+    recap: "Wait for the slowest thing: the clock, the crew or the thermometer. Next: how far to take the finish.",
   },
   curve: {
-    name: "Bending round a curve", ref: "Ch. 1, bending table p. 8; ¼ in. regular p. 4; Ch. 6, curved walls pp. 97–99",
+    nav: "Curves", name: "Bending round a curve", ref: "Ferguson, Ch. 1, bending table p. 8; ¼ in. regular p. 4; Ch. 6, curved walls pp. 97–99",
     story: "The author's first curved wall went wrong: he bent ½ in. sheet round a very short radius, wet both faces, and had studs too far apart. You have ¼ in. flexible sheet and a wall that curves outward. How tight can you go?",
     ask: "You dampen the sheet so it will take a 15 in. outside curve. What else has to change?", opts: ["Nothing", "Studs closer, 6 in. apart", "Thicker sheet"], ans: 1,
     why: "Between studs the sheet tends to go flat. The tighter the curve, the deeper those flats, so the table drops the spacing from 9 in. to 6 in.",
@@ -1105,9 +1144,73 @@ T.p = {
     sym: [["t", "sheet thickness, ¼ in."], ["R", "radius of the wall"], ["s", "stud spacing"]],
     lim: "Radius and stud limits are the book's. Stretch and flat depth are added geometry, there to explain the limits. Wet only the side that gets squeezed (the back on an outside curve), stack wet faces together for at least an hour, and put screws no more than 12 in. apart. Two layers are usual, one at a time. The 9 in. stud limit for regular sheet is borrowed from the flexible table.",
     steps: (i, o) => [`Allowed radius for this sheet, side and dampness: <b>${o.lim} in.</b> Yours is ${i.R} in.: ${o.okR ? "fine." : "<b>too tight.</b>"}`, `Stretch: 0.25 ÷ (2 × ${i.R}) = <b>${o.strain.toFixed(2)}%</b>; at the limit it would be ${o.limStrain.toFixed(2)}%.`, `Flat between studs: ${i.s}² ÷ (8 × ${i.R}) = <b>${(i.s * i.s / 8 / i.R).toFixed(2)} in.</b> Spacing limit ${o.studMax} in.: ${o.okS ? "fine." : "<b>too wide.</b>"}`],
+    two: "Black & Decker says to wet the side that will be stretched, using about a quart (p. 113). Ferguson says the squeezed side, about 30 oz. Check the maker's instructions before you soak a sheet. It also gives wet limits for ordinary sheet: 2 ft for ¼ in., 3 ft for ⅜ in. and 4 ft for ½ in., with framing at 6 in. under a 3 ft radius (p. 113).",
     q: "Your wall curves inward at a 24 in. radius. How do you hang ¼ in. flexible sheet?", qo: ["Dry, studs at 9 in.", "Dampened, studs at 9 in., start at the center", "It can't be done"], qa: 1,
     qw: ["24 in. is under the 32 in. dry limit and over the 20 in. wet limit for inside curves. On an inside curve you fasten at the center and work outward.", "Check both limits: dry stops at 32 in., dampened goes to 20 in. So 24 in. works if you dampen it and fasten from the center out."],
-    recap: "Radius decides whether it breaks; stud spacing decides whether it looks round.",
+    recap: "Radius decides whether it breaks; stud spacing decides whether it looks round. Next: what the wall lets through.",
+  },
+  screws: {
+    nav: "Screws", name: "Screws and hidden cables", ref: "Black & Decker, screw lengths p. 47; screw types p. 20; protector plates p. 36",
+    story: "You're hanging ½ in. sheets on wood studs with the usual 1¼ in. screws. A cable runs through a hole in the stud. The screw has to bite deep enough to hold and stop short of the cable.",
+    ask: "The job changes to two layers, ½ in. and then ⅝ in. The table wants ⅞ in. of screw in the framing. How long must the outer layer's screws be?", opts: ["1¼ in.", "1⅝ in.", "2 in."], ans: 2,
+    why: "Add it up: ½ + ⅝ + ⅞ = 2 in. A 1¼ in. screw would reach only ⅛ in. into the stud.",
+    inp: { len: ["Screw length", "ℓ"], cable: ["Cable depth in the stud", "d"], t1: ["First sheet", "t₁"], t2: ["Second sheet", "t₂"], frame: ["Framing", ""], plate: ["Protector plate", ""] },
+    frame: { wood: "Wood", steel: "Steel" }, plate: { no: "None", yes: "Fitted" }, bare: "none",
+    presets: ["Book: 1¼ in. screw", "Two layers", "Wrong box: 2 in. screw", "Cable at 1 in.", "Steel stud"],
+    out: { state: "Verdict", min: "Shortest screw allowed", pen: "Screw inside the framing", miss: "Tip to cable", need: "Plate required" },
+    st: { ok: "holds, and clears the cable", short: "too short to hold", plate: "holds, but fit a plate", hit: "goes into the cable" }, yes: "yes, cable under 1¼ in.", no: "no", hitT: "none, it hits", shield: "plate in the way",
+    note: "A slice through the wall, enlarged. The yellow strip on the stud measures depth in quarter inches. The screw lying in front is the shortest one allowed. With a plate fitted, the screw is drawn above it.",
+    theory: ["A screw holds by the length of thread in the framing, not by its total length. Everything it passes through first is lost, so thicker or doubled sheets need longer screws. Steel is thin and grips at once, so it needs less.", "Every extra ⅛ in. of screw is also ⅛ in. closer to whatever is in the stud. The 1¼ in. rule leaves room for a normal screw and little more. It doesn't protect against the wrong box of screws."],
+    eq: "shortest screw = t₁ + t₂ + bite<br>depth in framing = ℓ − t₁ − t₂",
+    sym: [["bite", "⅝ in. in wood, ⅜ in. in steel, ⅞ in. through two layers"], ["d", "front of the stud to the near side of the cable"], ["ℓ", "screw length"]],
+    lim: "The lengths and the 1¼ in. plate rule are the book's; the clearance to the cable is simple subtraction, added here. It assumes the screw goes in square, right at the cable, with the head flush. This is for learning: electrical code sets its own rules for cable depth and plates, so have wiring checked before you cover it.",
+    steps: (i, o) => [`Through the sheets: ${fr(i.t1)}${i.t2 ? " + " + fr(i.t2) : ""} = <b>${fr(o.t)} in.</b>`, `Bite needed: ${fr(o.bite)} in. ${i.t2 ? "for two layers" : i.frame === "wood" ? "in wood" : "in steel"}. Shortest screw: ${fr(o.t)} + ${fr(o.bite)} = <b>${fr(o.min)} in.</b>`, `Yours goes ${fr(i.len)} − ${fr(o.t)} = <b>${fr(o.pen)} in.</b> into the framing: ${o.holds ? "enough." : "<b>not enough.</b>"}`, o.shield ? "The plate covers the cable. Keep screws off the plate." : o.hit ? `The cable starts at ${fr(i.cable)} in., so the <b>screw reaches it</b>.` : `The cable starts at ${fr(i.cable)} in., so the tip stops <b>${fr(o.miss)} in.</b> short.${o.needPlate ? " Under 1¼ in., the book still wants a plate." : ""}`],
+    q: "You have ⅝ in. sheet on steel studs, one layer. What is the shortest screw the table allows?", qo: ["1 in.", "1¼ in.", "1½ in."], qa: 0,
+    qw: ["⅝ + ⅜ = 1 in., with a fine-thread Type S screw. The same sheet on wood needs 1¼ in.", "Steel needs only ⅜ in. of bite, so ⅝ + ⅜ = 1 in. The 1¼ in. figure is for wood."],
+    recap: "Add the sheets, add the bite, then check what's behind. Next: make the seams between the sheets disappear.",
+  },
+  finish: {
+    nav: "Finish and paint", name: "Finish level and paint", ref: "Black & Decker, finish levels pp. 62–63; paint estimate p. 98",
+    story: "The walls are hung, 54 ft of them at 8 ft high. The trade grades drywall finish from 0 to 5, and what goes on top decides the grade. The owner wants flat paint, then sees a sample in gloss.",
+    ask: "The owner switches from flat paint to gloss. What extra drywall work does that call for?", opts: ["None, just paint", "One more coat on the seams", "A thin skim coat over the whole wall"], ans: 2,
+    why: "Gloss needs level 5. The seams get the same coats as level 4, but the whole surface is skimmed so paper and compound take paint alike.",
+    inp: { use: ["What goes on top", ""], light: ["Light on the wall", ""], L: ["Length of wall", "L"], H: ["Wall height", "H"], coats: ["Finish coats", "n"], cover: ["Paint coverage", "C"] },
+    use: { attic: "Nothing, hidden attic space", tile: "Tile, or a plain garage", heavy: "Heavy texture", flat: "Flat paint", gloss: "Gloss or semi-gloss" }, light: { normal: "Normal", harsh: "Harsh" },
+    presets: ["Flat paint", "Switch to gloss", "Flat paint, harsh light", "Bargain paint", "Heavy texture"],
+    out: { level: "Finish level", joint: "On the seams", screw: "Coats on screw heads", skim: "Skim coat", area: "Wall area", primer: "Primer", paint: "Finish paint" },
+    j: ["", "tape set in compound", "tape and a thin wipe", "tape and 1 more coat", "tape and 2 more coats", "tape and 2 more coats"], skim: "whole wall", none: "none", notPainted: "not painted",
+    gal: (g, c) => (Math.round(g * 100) / 100) + " gal, " + c + " can" + (c > 1 ? "s" : ""),
+    note: "Six test panels, one per finish level. The chosen one stands forward. Plain cans are primer, yellow lids are finish paint, in gallons.",
+    theory: ["Paper and dried compound soak up paint differently, so seams can show through as dull or shiny bands. Painters call it photographing. Gloss and low-angle light make it worse. More coats hide the shape of the joint; only a skim coat makes the whole surface the same material.", "Paint itself is area over coverage. A cheap paint with half the coverage needs twice the gallons for the same coats, before you count extra coats."],
+    eq: "gallons = L × H × n / C",
+    sym: [["L × H", "wall area, sq ft"], ["n", "number of finish coats"], ["C", "sq ft per gallon, about 400 for good paint"]],
+    lim: "The levels come from the Gypsum Association's guide as the book gives it. The wall size and two finish coats are added; the book gives the formula without a worked example. Doors and windows aren't taken out, and primer is figured at the same coverage. Harsh light only moves flat paint up a level here, which is what the book's level 5 note calls for.",
+    two: "Ferguson warns about the same problem and prefers flat latex wall paint as the prime coat, or a skim coat under high gloss in small or very visible rooms (p. 121).",
+    steps: (i, o) => [`On top: ${T.p.finish.use[i.use].toLowerCase()}${i.light === "harsh" ? ", in harsh light" : ""}. That calls for <b>level ${o.level}</b>.`, `Seams: ${T.p.finish.j[o.level]}. Screw heads: ${o.screwCoats || "no"} coat${o.screwCoats === 1 ? "" : "s"}.${o.level === 5 ? " Then skim the whole wall." : ""}`, `Area: ${i.L} × ${i.H} = <b>${n0(o.area)} sq ft</b>.`, o.painted ? `Finish paint: ${n0(o.area)} × ${i.coats} ÷ ${i.cover} = <b>${o.paint.toFixed(2)} gal</b>. Primer, one coat: ${o.primer.toFixed(2)} gal.` : "This surface isn't painted, so there is no paint to buy."],
+    q: "A 60 ft run of wall is 8 ft high. Good paint covers 400 sq ft a gallon. How much do two coats take?", qo: ["1.2 gallons", "2.4 gallons", "4.8 gallons"], qa: 1,
+    qw: ["60 × 8 = 480 sq ft. Two coats is 960, and 960 ÷ 400 = 2.4 gallons.", "Multiply by the coats before dividing: 60 × 8 × 2 ÷ 400 = 2.4 gallons."],
+    recap: "Decide the paint first; it sets the drywall work. Next: a wall that isn't flat at all.",
+  },
+  sound: {
+    nav: "Sound", name: "Quieting a wall", ref: "Black & Decker, STC table p. 125; sound and airflow pp. 124–126; home theater p. 130",
+    story: "A plain stud wall with ½ in. drywall each side and sealed edges rates STC 35. Someone is talking loudly in the next room and you can follow every word. What quiets it: more drywall, insulation, a different frame or a tube of caulk?",
+    ask: "You build the best wall in the table, STC 52, and leave its edges unsealed. The same leak costs a plain wall 5 points. Roughly what will yours rate?", opts: ["About 47", "About 42", "About 32"], ans: 2,
+    why: "Sound takes the easy way. Once the wall is good, almost everything you hear comes through the gap, so the leak sets the rating.",
+    inp: { wall: ["Wall", ""], gap: ["Unsealed gap", "S"], src: ["Noise next door", "N"] },
+    wall: { plain: "½ in. each side", one: "Extra ⅝ in. layer, one side", both: "Extra ⅝ in. layer, both sides", ins: "½ in. each side, insulated", stag: "Staggered studs, insulated", board: "Soundproofing board, insulated", chan: "Resilient channel, insulated", steel: "Steel studs, ⅝ in. each side", steel2: "Steel studs, double one side, insulated" },
+    presets: ["Book: plain, sealed", "Plain, not caulked", "Channel, sealed", "Channel, not caulked", "Two extra layers"],
+    out: { stc: "Rating as built", rated: "Rating if fully sealed", hear: "Loud speech next door", rooms: "Quiet enough for", through: "Level on your side, about", loud: "How loud it seems, plain wall = 100%" },
+    h: ["can be understood", "partly understood", "a murmur", "not heard"], r: ["neither", "reading", "reading, sleeping", "reading, sleeping, home theater"],
+    note: "The wall is cut off low so you can see inside it, and drawn about four times thicker than the rooms. Blue rings are sound. The red line at its foot is the gap.",
+    theory: ["Sound is vibration in air. A wall stops it by being heavy, by being springy or by being split so one face doesn't push the other. Air gaps skip all three.", "The scale is logarithmic. Ten points more on the STC scale sounds about half as loud, so a leak that lets through a thousandth of the sound caps the wall near 30, however good the rest is."],
+    eq: "rating = −10 log₁₀( (1 − f) · 10<sup>−STC/10</sup> + f )<br>loudness halves every 10 points",
+    sym: [["f", "gap area ÷ wall area, 96 sq ft here"], ["STC", "Sound Transmission Class, the sealed wall's rating"], ["N", "sound level next door, dB"]],
+    lim: "The sealed ratings, the speech descriptions and the halving rule are the book's, and it calls the ratings approximate. “Partly understood”, between its points, is added. The gap formula is added: it treats a gap as a plain hole. A 9.5 sq in. gap was chosen because it reproduces the book's uncaulked wall, 35 down to 30. Level on your side is the noise less the rating, a rough guide that is poor for bass. The book wants STC 60 for a home theater, which no wall in its table reaches.",
+    two: "Ferguson covers resilient channel too: screw it across the framing at 24 in., or 16 in. under two layers of drywall (p. 106).",
+    steps: (i, o) => [`Sealed, this wall rates <b>STC ${o.rated}</b>.`, i.gap ? `Gap: ${i.gap} sq in. of 13,824 is f = ${o.f.toFixed(5)}. As built: <b>STC ${o.stc.toFixed(1)}</b>, a loss of ${o.lost.toFixed(1)}.` : "No gap, so it keeps its full rating.", `Against the plain sealed wall: ${Math.abs(o.stc - 35) < 0.05 ? "the same rating" : Math.abs(o.stc - 35).toFixed(1) + " points " + (o.stc >= 35 ? "better" : "worse")}, so the noise seems <b>${n0(o.loud)}%</b> as loud.`, `${i.src} dB next door, less ${o.stc.toFixed(0)}, leaves about <b>${n0(o.through)} dB</b>.`],
+    q: "A wall goes from STC 30 to STC 50. How loud does the same noise seem afterwards?", qo: ["Half as loud", "A quarter as loud", "A tenth as loud"], qa: 1,
+    qw: ["Twenty points is two halvings: half, then half again.", "Each 10 points halves how loud it seems. Twenty points is ½ × ½ = ¼."],
+    recap: "Seal first. Then add mass, insulation or a split frame.",
   },
 };
 
@@ -1435,6 +1538,135 @@ function figCurve(i, o) {
   return out.join("");
 }
 
+/* ---------- 7. screw through a stud, sliced open ---------- */
+const P7 = cam([...boxCorners({ x: -62, y: -40, w: 176, d: 106, r: 6 }, -14, 0), [-26, 33, 86], [-26, -28, 86], [77, 0, 90]], 60, 24, 16);
+function figScrew(i, o) {
+  const P = P7, U = 22, Y = 33, H = 84, Z = 40, out = [];
+  out.push(deck(P, { x: -62, y: -40, w: 176, d: 106, r: 6 }, 0, 8, {}));
+  const a = i.t1 * U, b = i.t2 * U, circ = (x, y, z, r, m = 30) => Array.from({ length: m }, (_, k) => [x + r * Math.cos(k / m * 6.2832), y, z + r * Math.sin(k / m * 6.2832)]);
+  const grain = (x0, w, seed) => { const g = []; for (let k = 0; k < 40; k++) g.push([x0 + 1 + (k * 29 % 17) / 17 * (w - 2), Y, 4 + (k * seed % 77)]); return dots(P, g, { size: 0.5, tone: "lo" }); };
+  const sheet = (x0, w, seed) => box(P, x0, -28, 0, w, Y + 28, H, { tone: "hi", r: 0 }) + seg(P, [x0 + 0.8, Y, 0], [x0 + 0.8, Y, H], { tone: "faint" }) + seg(P, [x0 + w - 0.8, Y, 0], [x0 + w - 0.8, Y, H], { tone: "faint" }) + grain(x0, w, seed);
+  if (b) out.push(sheet(-a - b, b, 31));
+  out.push(sheet(-a, a, 43));
+  if (i.frame === "wood") {
+    out.push(box(P, 0, 0, 0, 77, Y, H, { tone: "hi", r: 0 }));
+    for (const x of [13, 27, 38, 52, 66]) out.push(seg(P, [x, Y, 0], [x, Y, H], { tone: "faint" }), seg(P, [x, 0, H], [x, Y, H], { tone: "faint" }));
+  } else {
+    out.push(box(P, 0, 0, 0, 77, 1.6, H, { tone: "mid", r: 0 }), box(P, 0, 1.6, 0, 1.6, Y - 1.6, H, { tone: "hi", r: 0 }), box(P, 75.4, 1.6, 0, 1.6, Y - 1.6, H, { tone: "hi", r: 0 }), box(P, 70, Y - 1.6, 0, 5.4, 1.6, H, { tone: "mid", r: 0 }));
+    out.push(face(P, circ(i.cable * U + 5, 1.7, Z, 10), 0, "mid"));
+  }
+  /* depth tape lying on top of the stud */
+  if (i.frame === "wood") {
+    out.push(S(slabOf({ x: 0, y: Y - 11, w: 77, d: 8, r: 0 }, H, 0.8, P, 1), { tone: "lo", crease: "none", className: "tape" }));
+    const t = topTicks(0, 77, U / 4, 4, Y - 11, H + 0.8, [3.4, 8], P); out.push(L(t.minor, { tone: "mid" }), L(t.major, { tone: "hi" }));
+  } else for (const x of [0, 22, 44, 66]) out.push(seg(P, [x, 0, H], [x, 1.6, H], { tone: "hi" }));
+  /* cable */
+  const r = 5, cx = i.cable * U + r, bad = o.hit;
+  const from = i.frame === "wood" ? Y : 1.8; if (i.frame === "wood") out.push(face(P, circ(cx, Y + 0.05, Z, r + 2.4), 0, "mid"));
+  out.push(`<path class="f-face ${bad ? "bad" : "cable"}" data-shade="1" d="${pathOf(convexHull([...circ(cx, from, Z, r), ...circ(cx, Y + 22, Z, r)].map(at(P))), true)}"/>`, L(pathOf(convexHull([...circ(cx, from, Z, r), ...circ(cx, Y + 22, Z, r)].map(at(P))), true), { tone: bad ? "red" : "hi" }));
+  out.push(face(P, circ(cx, Y + 22, Z, r), 3, bad ? "red" : "hi"));
+  for (const d of [-2, 0, 2]) out.push(face(P, circ(cx + d, Y + 22.1, Z + (d ? -0.8 : 1.8), 0.95, 12), 0, "hi"));
+  /* plate */
+  if (i.plate === "yes") out.push(face(P, [[0, Y + 0.1, Z - 15], [2, Y + 0.1, Z - 15], [2, Y + 0.1, Z + 15], [0, Y + 0.1, Z + 15]], 0, "lit", "steelface"));
+  /* screw, in the cut plane */
+  const zs = i.plate === "yes" ? Z + 26 : Z, x0 = -a - b, tip = x0 + i.len * U, n = Math.max(3, Math.floor((tip - x0 - 9) / 2.4));
+  const yy = Y + 0.2;
+  out.push(face(P, [[x0, yy, zs - 4], [x0 + 3.6, yy, zs - 1.4], [tip - 5, yy, zs - 1.4], [tip, yy, zs], [tip - 5, yy, zs + 1.4], [x0 + 3.6, yy, zs + 1.4], [x0, yy, zs + 4]], 0, o.state === "ok" ? "lit" : "red", "ink"));
+  for (let k = 0; k < n; k++) { const x = x0 + 5 + k * (tip - x0 - 9) / n; out.push(seg(P, [x, yy, zs - 2.6], [x + 1.4, yy, zs + 2.6], { tone: o.state === "ok" ? "lit" : "red" })); }
+  /* the shortest screw allowed, on the deck for comparison */
+  const m = o.min * U;
+  out.push(box(P, 4, 44, 0, 77, 14, 2, { tone: "mid", className: "tape" }), S(slabOf({ x: 6, y: 49.6, w: m, d: 2.8, r: 1.2 }, 2, 2.8, P, 3), { tone: "hi" }), S(cylinder(6, 51, 4, 2, 5, P, 20), { tone: "hi" }));
+  out.push(dots(P, [[8, 46, 2], [77, 46, 2], [77, 56, 2]], { size: 0.7 }));
+  for (let k = 0; k < (b ? 3 : 2); k++) out.push(box(P, -52, 18 + k * 14, 0, 16, 11, 9, { tone: "mid", r: 1 }), dots(P, [[-44, 23.5 + k * 14, 9]], { size: 0.9 }));
+  return out.join("");
+}
+
+/* ---------- 8. finish levels ---------- */
+const P8 = cam([...boxCorners({ x: -152, y: -22, w: 304, d: 124, r: 6 }, -13, 0), [-138, 0, 88], [138, 0, 88]], 62, 28, 14);
+function figFinish(i, o) {
+  const P = P8, W = 45, H = 82, out = [];
+  out.push(deck(P, { x: -152, y: -22, w: 304, d: 124, r: 6 }, 0, 8, {}));
+  out.push(box(P, -138, -8, 0, 276, 4, 2, { tone: "lo" }));
+  for (let x = -138; x <= 136; x += 15.3) out.push(box(P, x, -8, 2, 2, 4, H - 1, { tone: "lo" }));
+  out.push(box(P, -138, -8, H + 1, 276, 4, 2, { tone: "mid" }));
+  const wide = [0, 2.2, 6, 11, 22, 22], dot = [0, 0, 1.3, 1.9, 2.5, 2.5];
+  const bay = (k) => {
+    const on = k === o.level, x = -137 + k * 46, y = on ? 20 : 0, f = y + 3.05, q = [], mid = x + W / 2;
+    q.push(box(P, x, y, 0, W / 2, 3, H, { tone: on ? "hi" : "lo", r: 0, lit: on }), box(P, mid, y, 0, W / 2, 3, H, { tone: on ? "hi" : "lo", r: 0, lit: on }));
+    if (k === 5) q.push(face(P, [[x, f, 0], [x + W, f, 0], [x + W, f, H], [x, f, H]], 1, null, "mud"));
+    if (k) q.push(face(P, [[mid - wide[k] / 2, f, 0], [mid + wide[k] / 2, f, 0], [mid + wide[k] / 2, f, H], [mid - wide[k] / 2, f, H]], 1, k === 1 ? "mid" : null, k === 5 ? "mudcut" : "mud"));
+    if (k < 3) q.push(seg(P, [mid, f, 0], [mid, f, H], { tone: k === 0 ? "hi" : "lo" }));
+    const s = []; for (const sx of [x + 3, x + W - 3]) for (let z = 6; z < H; z += 14) s.push([sx, z]);
+    for (const [sx, z] of s) if (dot[k]) q.push(face(P, Array.from({ length: 14 }, (_, m) => [sx + dot[k] * Math.cos(m * 0.4488), f, z + dot[k] * Math.sin(m * 0.4488)]), 1, null, k === 5 ? "mudcut" : "mud"));
+    if (k < 2) q.push(dots(P, s.map(([sx, z]) => [sx, f, z]), { size: 1.1, tone: "hi" }));
+    if (on) for (const sx of [x + 2, x + W - 8]) q.push(box(P, sx, y - 3, 0, 6, 14, 2, { tone: "mid" }));
+    q.push(`<g class="tapetext">${box(P, x + 12, 40, 0, 21, 13, 2, { tone: on ? "hi" : "lo", className: on ? "tape" : "" })}${on ? onFloor(P, x + 22.5, 50, 2, String(k), 11, { tone: "hi", anchor: "middle" }) : ""}</g>`);
+    if (!on) q.push(onFloor(P, x + 22.5, 50, 2, String(k), 11, { tone: "mid", anchor: "middle" }));
+    return q.join("");
+  };
+  for (let k = 0; k < 6; k++) out.push(bay(k));
+  /* cans, one per gallon to buy */
+  const can = (n, x0, cls) => { let q = ""; for (let k = 0; k < Math.min(n, 20); k++) { const c = k % 10, x = x0 + c * 13, z = Math.floor(k / 10) * 11; q += S(cylinder(x, 88, 5.6, z, 9.6, P, 26), { tone: "mid", inner: L(sideArc(x, 88, 5.6, z + 7, P, 18), { tone: "faint" }) }) + S(cylinder(x, 88, 4.8, z + 9.6, 0.8, P, 24), { tone: "hi", className: cls }); } return q; };
+  out.push(can(o.primerCans, -136, ""), can(o.cans, -136 + Math.min(10, o.primerCans) * 13 + 12, "tape"));
+  if (i.light === "harsh") {
+    out.push(S(cylinder(143, 26, 6, 0, 2.4, P, 26), { tone: "mid" }), S(cylinder(143, 26, 1.3, 2.4, 58, P, 14), { tone: "mid", crease: "none" }), box(P, 137, 18, 60, 11, 15, 12, { tone: "hi", r: 1.6, bevel: 0.5 }));
+    out.push(face(P, [[139, 33, 62], [146, 33, 62], [146, 33, 70], [139, 33, 70]], 3, "mid", "tapeface"));
+  }
+  return out.join("");
+}
+
+/* ---------- 9. two rooms and a wall ---------- */
+const P9 = cam([...boxCorners({ x: -136, y: -66, w: 272, d: 132, r: 8 }, -13, 0), [-104, 0, 56], [104, 0, 60]], 60, 38, 14);
+function figSound(i, o) {
+  const P = P9, w = WALLS[i.wall], K = 5, H = 34, Y0 = -56, Y1 = 56, out = [];
+  out.push(deck(P, { x: -136, y: -66, w: 272, d: 132, r: 8 }, 0, 8, {}));
+  for (let y = -50; y <= 50; y += 10) out.push(seg(P, [-130, y, 0], [130, y, 0], { tone: "faint" }));
+  const D = w.f === "stagger" ? 27.5 : w.f === "steel" ? 18 : 17.5, sum = (l) => l.reduce((s, t) => s + Math.abs(t) * K, 0), chan = w.chan ? 2.6 : 0;
+  const total = sum(w.a) + D + chan + sum(w.b), xl = -total / 2;
+  const arc = (cx, r, span, op) => { const pts = Array.from({ length: 41 }, (_, k) => { const t = -span + 2 * span * k / 40; return [cx + r * Math.cos(t), r * Math.sin(t), 0.2]; }).filter((p) => p[1] > -54 && p[1] < 54); return `<g style="opacity:${op.toFixed(2)}">${L(pathOf(pts.map(at(P))), { tone: "blue" })}</g>`; };
+  const nl = Math.max(2, Math.round(i.src / 11));
+  for (let k = 0; k < nl; k++) out.push(arc(-84, 10 + k * (70 + xl) / (nl - 1), 0.95, 1));
+  /* speaker, seen from its sound side */
+  const sp = -112; out.push(box(P, sp, -14, 0, 26, 28, 3, { tone: "lo" }), box(P, sp + 2, -12, 3, 22, 24, 44, { tone: "hi", r: 2, bevel: 0.8 }));
+  const disc = (cy, cz, r) => Array.from({ length: 36 }, (_, k) => [sp + 24.05, cy + r * Math.cos(k * 0.17453), cz + r * Math.sin(k * 0.17453)]);
+  for (const [z, r, s] of [[17, 9, 0], [17, 6.4, 2], [17, 2.4, 0], [35, 5, 0], [35, 2, 2]]) out.push(face(P, disc(0, z, r), s, "mid"));
+  out.push(dots(P, [[sp + 24, -9, 6], [sp + 24, 9, 6], [sp + 24, -9, 44], [sp + 24, 9, 44]], { size: 0.8 }));
+  /* wall, layer by layer */
+  let x = xl;
+  const sheet = (t) => { const s = box(P, x, Y0, 0, Math.abs(t) * K, Y1 - Y0, H, { tone: "hi", r: 0, className: t < 0 ? "brd" : "" }); x += Math.abs(t) * K; return s; };
+  for (const t of w.a) out.push(sheet(t));
+  const step = w.f === "steel" ? 36 : w.f === "stagger" ? 18 : 24, ys = []; for (let y = Y0; y < Y1 - 7; y += step) ys.push(y); ys.push(Y1 - 7.5);
+  ys.forEach((y, k) => {
+    const next = ys[k + 1], off = w.f === "stagger" && k % 2 ? D - 17.5 : 0;
+    if (w.f === "steel") out.push(box(P, x, y, 0, D, 1.2, H, { tone: "mid", r: 0 }), box(P, x, y, 0, 1.2, 7, H, { tone: "mid", r: 0 }), box(P, x + D - 1.2, y, 0, 1.2, 7, H, { tone: "mid", r: 0 }));
+    else {
+      if (w.ins && off) out.push(box(P, x, y, 0, off - 0.6, 7.5, H - 3, { tone: "lo", r: 0, className: "wool" }));
+      out.push(box(P, x + off, y, 0, 17.5, 7.5, H, { tone: "mid", r: 0 }), L([0.33, 0.66].map((q) => lineOnTop([x + off + 17.5 * q, y], [x + off + 17.5 * q, y + 7.5], H, P)).join(""), { tone: "faint" }));
+      if (w.ins && w.f === "stagger" && !off) out.push(box(P, x + 18.1, y, 0, D - 18.1, 7.5, H - 3, { tone: "lo", r: 0, className: "wool" }));
+    }
+    if (next !== undefined && w.ins) {
+      const ya = y + (w.f === "steel" ? 7.4 : 7.9), len = next - ya - 0.4;
+      if (len > 1) { out.push(box(P, x + 1.4, ya, 0, D - 2.8, len, H - 3, { tone: "lo", r: 0, className: "wool" })); const z = []; for (let q = 0; q <= 8; q++) z.push(iso([x + 1.4 + (q % 2) * (D - 2.8), ya + len * q / 8, H - 3], P)); out.push(L(pathOf(z), { tone: "mid" })); }
+    }
+  });
+  x += D;
+  if (chan) { for (const z of [6, 24]) out.push(box(P, x, Y0, z, chan, Y1 - Y0, 3, { tone: "hi", r: 0 })); x += chan; }
+  for (const t of w.b) out.push(sheet(t));
+  if (i.gap > 0) { const g = Math.max(0.5, i.gap * 0.28); out.push(face(P, [[x + 0.1, Y0, 0], [x + 0.1, Y1, 0], [x + 0.1, Y1, g], [x + 0.1, Y0, g]], 0, "red", "bad"), face(P, [[xl, Y1 + 0.1, 0], [x, Y1 + 0.1, 0], [x, Y1 + 0.1, g], [xl, Y1 + 0.1, g]], 0, "red", "bad")); }
+  /* what gets through */
+  const nr = Math.round(o.through / 11 + 0.3), op = Math.min(1, 0.25 + o.through / 60);
+  for (let k = 0; k < nr; k++) out.push(arc(x - 26, 38 + k * (62 / nl) * 1.05, 0.85, op));
+  /* meter on a stand */
+  const mx = 100, r = 15, z0 = 40;
+  out.push(S(cylinder(mx, 0, 9, 0, 3, P, 32, 0.6), { tone: "mid" }), S(cylinder(mx, 0, 1.6, 3, z0 - r - 3, P, 16), { tone: "mid" }));
+  const c = (y, q, m = 48) => Array.from({ length: m }, (_, k) => [mx + q * Math.cos(k / m * 6.2832), y, z0 + q * Math.sin(k / m * 6.2832)]);
+  out.push(face(P, c(0, r), 0, "mid"), face(P, c(5, r), 3, "hi"), L(pathOf(c(5, r - 1.8).map(at(P)), true), { tone: "lo" }));
+  const ang = (v) => (225 - Math.min(100, v) * 2.7) * Math.PI / 180, ra = (a, q) => [mx + q * Math.cos(a), 5.1, z0 + q * Math.sin(a)];
+  for (let k = 0; k <= 10; k++) out.push(seg(P, ra(ang(k * 10), r - (k % 5 ? 4 : 5.4)), ra(ang(k * 10), r - 1.8), { tone: k % 5 ? "lo" : "hi" }));
+  out.push(seg(P, ra(ang(o.through) + Math.PI, 3), ra(ang(o.through), r - 4), { tone: "lit", className: "bold", free: "start" }), dots(P, [ra(0, 0)], { size: 1.3, tone: "hi" }));
+  return out.join("");
+}
+
 const opt = (o) => Object.keys(o);
 const DEF = [
   { id: "seams", model: seamModel, fig: figSeams, book: { L: 20, H: 8, len: 16, wid: 48, lay: "stagger" },
@@ -1449,6 +1681,10 @@ const DEF = [
     inp: { board: { s: 1 }, s: { c: [12, 16, 24], n: 1, f: (v) => v + " in." }, dir: { c: 1 }, tex: { c: 1 } },
     presets: [{}, { tex: "yes" }, { board: "fr58" }],
     out: { ok: (o, t) => o.ok ? t.yes : t.no, limit: (o) => o.limit + " in.", sag: (o, t) => (o.run === 144 ? t.over : "") + o.sag.toFixed(2), gap: (o) => o.gap + " in.", lines: (o) => o.lines, screws: (o) => o.screws }, bad: { ok: (o) => !o.ok } },
+  { id: "screws", model: screwModel, fig: figScrew, book: { t1: 0.5, t2: 0, frame: "wood", len: 1.25, cable: 1.25, plate: "no" },
+    inp: { len: { r: [6, 20, 1], k: 1 / 8, f: (v) => fr(v) + " in." }, cable: { r: [4, 18, 1], k: 1 / 8, f: (v) => fr(v) + " in." }, t1: { c: [0.375, 0.5, 0.625], n: 1, f: (v) => fr(v) + " in." }, t2: { c: [0, 0.5, 0.625], n: 1, f: (v) => v ? fr(v) + " in." : T.p.screws.bare }, frame: { c: 1 }, plate: { c: 1 } },
+    presets: [{}, { t2: 0.625, len: 2 }, { len: 2 }, { cable: 1 }, { frame: "steel", len: 1 }],
+    out: { state: (o, t) => t.st[o.state], min: (o) => fr(o.min) + " in.", pen: (o) => fr(o.pen) + " in.", miss: (o, t) => o.shield ? t.shield : o.hit ? t.hitT : fr(o.miss) + " in.", need: (o, t) => o.needPlate ? t.yes : t.no }, bad: { state: (o) => o.state !== "ok" }, words: { miss: 1 } },
   { id: "joint", model: jointModel, fig: figJoint, book: { b: 5 / 64, r: 0, W: 18 },
     inp: { b: { r: [0, 12, 1], k: 1 / 64, f: (v) => fr(v) + " in." }, r: { r: [0, 8, 1], k: 1 / 64, f: (v) => fr(v) + " in." }, W: { r: [6, 36, 2], f: (v) => v + " in." } },
     presets: [{ W: 12 }, {}, { b: 12 / 64, r: 8 / 64, W: 8 }, { b: 6 / 64, W: 24 }, { b: 4 / 64, r: 7 / 64, W: 12 }],
@@ -1457,10 +1693,18 @@ const DEF = [
     inp: { kind: { c: 1 }, T: { r: [35, 95, 1], f: (v) => v + " °F" }, h: { r: [1, 8, 1], f: (v) => v + " h" }, dry: { r: [12, 72, 6], f: (v) => v + " h" }, set: { r: [0.5, 6, 0.5], f: (v) => v + " h", off: (i) => i.kind !== "setting" } },
     presets: [{}, { kind: "setting" }, { kind: "setting", h: 2 }, { T: 50 }],
     out: { go: (o, t) => t.go[o.okay[2] ? 0 : o.okay[0] ? 1 : 2], second: (o, t) => o.okay[1] ? clock(o.starts[1]) : t.cold, third: (o, t) => o.okay[2] ? clock(o.starts[2]) : t.cold, sand: (o, t) => o.sand === null ? "—" : clock(o.sand), labour: (o) => o.labour + " h", air: (o, t, i) => t.air(i.T, o) }, bad: { go: (o) => !o.okay[2] }, raw: { second: (o) => o.starts[1], third: (o) => o.starts[2], sand: (o) => o.sand }, words: { go: 1, air: 1 } },
+  { id: "finish", model: finishModel, fig: figFinish, book: { use: "flat", light: "normal", L: 54, H: 8, coats: 2, cover: 400 },
+    inp: { use: { s: 1 }, light: { c: 1 }, L: { r: [8, 80, 1], f: (v) => v + " ft" }, H: { c: [8, 9, 10], n: 1, f: (v) => v + " ft" }, coats: { c: [1, 2, 3], n: 1, f: (v) => "" + v }, cover: { r: [200, 450, 10], f: (v) => v + " sq ft/gal" } },
+    presets: [{}, { use: "gloss" }, { light: "harsh" }, { cover: 200 }, { use: "heavy" }],
+    out: { level: (o) => o.level, joint: (o, t) => t.j[o.level], screw: (o, t) => o.screwCoats || t.none, skim: (o, t) => o.level === 5 ? t.skim : t.none, area: (o) => n0(o.area) + " sq ft", primer: (o, t) => o.painted ? t.gal(o.primer, o.primerCans) : t.notPainted, paint: (o, t) => o.painted ? t.gal(o.paint, o.cans) : t.notPainted }, raw: { screw: (o) => o.screwCoats } },
   { id: "curve", model: curveModel, fig: figCurve, book: { R: 32, s: 9, side: "out", wet: "dry", kind: "flex" },
     inp: { R: { r: [10, 72, 1], f: (v) => v + " in." }, s: { r: [4, 16, 1], f: (v) => v + " in." }, side: { c: 1 }, wet: { c: 1 }, kind: { c: 1 } },
     presets: [{}, { R: 15, s: 6, wet: "wet" }, { R: 18 }, { s: 16 }],
     out: { ok: (o, t) => t.v(o), lim: (o) => o.lim + " in.", studMax: (o) => o.studMax + " in.", strain: (o) => o.strain.toFixed(2) + "%", flat: (o) => o.flat.toFixed(2) + " in.", studs: (o) => o.studs, water: (o) => o.water ? o.water + " oz" : "none" }, bad: { ok: (o) => !o.ok }, raw: { ok: (o) => +o.ok } },
+  { id: "sound", model: soundModel, fig: figSound, book: { wall: "plain", gap: 0, src: 75 },
+    inp: { wall: { s: 1 }, gap: { r: [0, 20, 0.5], f: (v) => v + " sq in." }, src: { r: [50, 100, 5], f: (v) => v + " dB" } },
+    presets: [{}, { gap: 9.5 }, { wall: "chan" }, { wall: "chan", gap: 9.5 }, { wall: "both" }],
+    out: { stc: (o) => "STC " + o.stc.toFixed(0), rated: (o) => "STC " + o.rated, hear: (o, t) => t.h[o.speech], rooms: (o, t) => t.r[o.rooms], through: (o) => n0(o.through) + " dB", loud: (o) => n0(o.loud) + "%" }, words: { hear: 1, rooms: 1 } },
 ];
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -1487,7 +1731,7 @@ function section(p, n) {
       <div class="acts"><button type="button" data-act="reset">${T.reset}</button><button type="button" data-act="peek" aria-pressed="false">${T.bookSetup}</button></div></div>
     <p class="cause" aria-live="polite"></p>
     <table class="res"><thead><tr><th scope="col">${T.result}</th><th scope="col">${T.now}</th><th scope="col">${T.book}</th></tr></thead><tbody>${opt(p.out).map((k) => `<tr data-o="${k}"><th scope="row">${t.out[k]}</th><td class="n"></td><td class="b"></td></tr>`).join("")}</tbody></table></div>
-  <div class="learn"><div><h3>${T.theory}</h3>${t.theory.map((x) => `<p>${x}</p>`).join("")}<p class="eq">${t.eq}</p><dl>${t.sym.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl><p class="lim">${t.lim}</p></div>
+  <div class="learn"><div><h3>${T.theory}</h3>${t.theory.map((x) => `<p>${x}</p>`).join("")}<p class="eq">${t.eq}</p><dl>${t.sym.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl><p class="lim">${t.lim}</p>${t.two ? `<h3 class="oth">${T.other}</h3><p>${t.two}</p>` : ""}</div>
     <div><h3>${T.worked}</h3><ol class="steps"></ol><h3>${T.check}</h3>${quiz("c", t.q, t.qo)}</div></div>
   <p class="recap">${t.recap}${nx ? ` <a href="#${nx.id}">${T.p[nx.id].name}</a>` : ""}</p>
   </div></section>`;
@@ -1500,7 +1744,7 @@ function wire(p) {
   const draw = (i) => { svg.innerHTML = p.fig(i, p.model(i)); };
   const animate = () => {
     cancelAnimationFrame(raf);
-    const target = peek ? p.book : st, from = { ...shown }, t0 = performance.now(), nums = opt(p.inp).filter((k) => typeof target[k] === "number" && !p.inp[k].c && p.glide !== false && ["joint", "coats", "curve"].includes(p.id));
+    const target = peek ? p.book : st, from = { ...shown }, t0 = performance.now(), nums = opt(p.inp).filter((k) => typeof target[k] === "number" && !p.inp[k].c && p.glide !== false && ["joint", "coats", "curve", "screws", "sound"].includes(p.id));
     const step = (now) => {
       const q = calm.matches ? 1 : Math.min(1, Math.max(0, (now - t0) / 240)), e = 1 - (1 - q) ** 3;
       shown = { ...target }; for (const k of nums) shown[k] = q === 1 ? target[k] : from[k] + (target[k] - from[k]) * e;
@@ -1570,9 +1814,9 @@ function wire(p) {
 function boot(d = {}) {
   Object.assign(state, d.state || {});
   $("#lede").textContent = T.lede; $("h1").textContent = T.title;
-  $("#nav").innerHTML = DEF.map((p, k) => `<a href="#${p.id}"><b>${k + 1}</b><span>${T.p[p.id].name}</span></a>`).join("");
+  $("#nav").innerHTML = DEF.map((p, k) => `<a href="#${p.id}"><b>${k + 1}</b><span>${T.p[p.id].nav}</span></a>`).join("");
   $("#main").innerHTML = DEF.map(section).join("");
-  $("#end").innerHTML = `<div class="in ends"><div><h2>${T.safetyT}</h2><ul>${T.safety.map((x) => `<li>${x}</li>`).join("")}</ul></div><div><h2>${T.coverT}</h2><table class="cov"><tbody>${T.cover.map((r) => `<tr><th scope="row">${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</tbody></table><h3>${T.leftT}</h3><p>${T.left}</p><h3>${T.mismatchT}</h3><p>${T.mismatch}</p></div></div>`;
+  $("#end").innerHTML = `<div class="in ends"><div><h2>${T.safetyT}</h2><ul>${T.safety.map((x) => `<li>${x}</li>`).join("")}</ul></div><div><h2>${T.coverT}</h2><table class="cov"><tbody>${T.cover.map((r) => `<tr><th scope="row">${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</tbody></table><h3>${T.leftT}</h3><p>${T.left}</p><h3>${T.mismatchT}</h3><ul>${T.mismatch.map((x) => `<li>${x}</li>`).join("")}</ul></div></div>`;
   DEF.forEach(wire);
   if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 }

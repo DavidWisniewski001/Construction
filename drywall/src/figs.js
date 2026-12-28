@@ -321,3 +321,132 @@ function figCurve(i, o) {
   }
   return out.join("");
 }
+
+/* ---------- 7. screw through a stud, sliced open ---------- */
+const P7 = cam([...boxCorners({ x: -62, y: -40, w: 176, d: 106, r: 6 }, -14, 0), [-26, 33, 86], [-26, -28, 86], [77, 0, 90]], 60, 24, 16);
+function figScrew(i, o) {
+  const P = P7, U = 22, Y = 33, H = 84, Z = 40, out = [];
+  out.push(deck(P, { x: -62, y: -40, w: 176, d: 106, r: 6 }, 0, 8, {}));
+  const a = i.t1 * U, b = i.t2 * U, circ = (x, y, z, r, m = 30) => Array.from({ length: m }, (_, k) => [x + r * Math.cos(k / m * 6.2832), y, z + r * Math.sin(k / m * 6.2832)]);
+  const grain = (x0, w, seed) => { const g = []; for (let k = 0; k < 40; k++) g.push([x0 + 1 + (k * 29 % 17) / 17 * (w - 2), Y, 4 + (k * seed % 77)]); return dots(P, g, { size: 0.5, tone: "lo" }); };
+  const sheet = (x0, w, seed) => box(P, x0, -28, 0, w, Y + 28, H, { tone: "hi", r: 0 }) + seg(P, [x0 + 0.8, Y, 0], [x0 + 0.8, Y, H], { tone: "faint" }) + seg(P, [x0 + w - 0.8, Y, 0], [x0 + w - 0.8, Y, H], { tone: "faint" }) + grain(x0, w, seed);
+  if (b) out.push(sheet(-a - b, b, 31));
+  out.push(sheet(-a, a, 43));
+  if (i.frame === "wood") {
+    out.push(box(P, 0, 0, 0, 77, Y, H, { tone: "hi", r: 0 }));
+    for (const x of [13, 27, 38, 52, 66]) out.push(seg(P, [x, Y, 0], [x, Y, H], { tone: "faint" }), seg(P, [x, 0, H], [x, Y, H], { tone: "faint" }));
+  } else {
+    out.push(box(P, 0, 0, 0, 77, 1.6, H, { tone: "mid", r: 0 }), box(P, 0, 1.6, 0, 1.6, Y - 1.6, H, { tone: "hi", r: 0 }), box(P, 75.4, 1.6, 0, 1.6, Y - 1.6, H, { tone: "hi", r: 0 }), box(P, 70, Y - 1.6, 0, 5.4, 1.6, H, { tone: "mid", r: 0 }));
+    out.push(face(P, circ(i.cable * U + 5, 1.7, Z, 10), 0, "mid"));
+  }
+  /* depth tape lying on top of the stud */
+  if (i.frame === "wood") {
+    out.push(S(slabOf({ x: 0, y: Y - 11, w: 77, d: 8, r: 0 }, H, 0.8, P, 1), { tone: "lo", crease: "none", className: "tape" }));
+    const t = topTicks(0, 77, U / 4, 4, Y - 11, H + 0.8, [3.4, 8], P); out.push(L(t.minor, { tone: "mid" }), L(t.major, { tone: "hi" }));
+  } else for (const x of [0, 22, 44, 66]) out.push(seg(P, [x, 0, H], [x, 1.6, H], { tone: "hi" }));
+  /* cable */
+  const r = 5, cx = i.cable * U + r, bad = o.hit;
+  const from = i.frame === "wood" ? Y : 1.8; if (i.frame === "wood") out.push(face(P, circ(cx, Y + 0.05, Z, r + 2.4), 0, "mid"));
+  out.push(`<path class="f-face ${bad ? "bad" : "cable"}" data-shade="1" d="${pathOf(convexHull([...circ(cx, from, Z, r), ...circ(cx, Y + 22, Z, r)].map(at(P))), true)}"/>`, L(pathOf(convexHull([...circ(cx, from, Z, r), ...circ(cx, Y + 22, Z, r)].map(at(P))), true), { tone: bad ? "red" : "hi" }));
+  out.push(face(P, circ(cx, Y + 22, Z, r), 3, bad ? "red" : "hi"));
+  for (const d of [-2, 0, 2]) out.push(face(P, circ(cx + d, Y + 22.1, Z + (d ? -0.8 : 1.8), 0.95, 12), 0, "hi"));
+  /* plate */
+  if (i.plate === "yes") out.push(face(P, [[0, Y + 0.1, Z - 15], [2, Y + 0.1, Z - 15], [2, Y + 0.1, Z + 15], [0, Y + 0.1, Z + 15]], 0, "lit", "steelface"));
+  /* screw, in the cut plane */
+  const zs = i.plate === "yes" ? Z + 26 : Z, x0 = -a - b, tip = x0 + i.len * U, n = Math.max(3, Math.floor((tip - x0 - 9) / 2.4));
+  const yy = Y + 0.2;
+  out.push(face(P, [[x0, yy, zs - 4], [x0 + 3.6, yy, zs - 1.4], [tip - 5, yy, zs - 1.4], [tip, yy, zs], [tip - 5, yy, zs + 1.4], [x0 + 3.6, yy, zs + 1.4], [x0, yy, zs + 4]], 0, o.state === "ok" ? "lit" : "red", "ink"));
+  for (let k = 0; k < n; k++) { const x = x0 + 5 + k * (tip - x0 - 9) / n; out.push(seg(P, [x, yy, zs - 2.6], [x + 1.4, yy, zs + 2.6], { tone: o.state === "ok" ? "lit" : "red" })); }
+  /* the shortest screw allowed, on the deck for comparison */
+  const m = o.min * U;
+  out.push(box(P, 4, 44, 0, 77, 14, 2, { tone: "mid", className: "tape" }), S(slabOf({ x: 6, y: 49.6, w: m, d: 2.8, r: 1.2 }, 2, 2.8, P, 3), { tone: "hi" }), S(cylinder(6, 51, 4, 2, 5, P, 20), { tone: "hi" }));
+  out.push(dots(P, [[8, 46, 2], [77, 46, 2], [77, 56, 2]], { size: 0.7 }));
+  for (let k = 0; k < (b ? 3 : 2); k++) out.push(box(P, -52, 18 + k * 14, 0, 16, 11, 9, { tone: "mid", r: 1 }), dots(P, [[-44, 23.5 + k * 14, 9]], { size: 0.9 }));
+  return out.join("");
+}
+
+/* ---------- 8. finish levels ---------- */
+const P8 = cam([...boxCorners({ x: -152, y: -22, w: 304, d: 124, r: 6 }, -13, 0), [-138, 0, 88], [138, 0, 88]], 62, 28, 14);
+function figFinish(i, o) {
+  const P = P8, W = 45, H = 82, out = [];
+  out.push(deck(P, { x: -152, y: -22, w: 304, d: 124, r: 6 }, 0, 8, {}));
+  out.push(box(P, -138, -8, 0, 276, 4, 2, { tone: "lo" }));
+  for (let x = -138; x <= 136; x += 15.3) out.push(box(P, x, -8, 2, 2, 4, H - 1, { tone: "lo" }));
+  out.push(box(P, -138, -8, H + 1, 276, 4, 2, { tone: "mid" }));
+  const wide = [0, 2.2, 6, 11, 22, 22], dot = [0, 0, 1.3, 1.9, 2.5, 2.5];
+  const bay = (k) => {
+    const on = k === o.level, x = -137 + k * 46, y = on ? 20 : 0, f = y + 3.05, q = [], mid = x + W / 2;
+    q.push(box(P, x, y, 0, W / 2, 3, H, { tone: on ? "hi" : "lo", r: 0, lit: on }), box(P, mid, y, 0, W / 2, 3, H, { tone: on ? "hi" : "lo", r: 0, lit: on }));
+    if (k === 5) q.push(face(P, [[x, f, 0], [x + W, f, 0], [x + W, f, H], [x, f, H]], 1, null, "mud"));
+    if (k) q.push(face(P, [[mid - wide[k] / 2, f, 0], [mid + wide[k] / 2, f, 0], [mid + wide[k] / 2, f, H], [mid - wide[k] / 2, f, H]], 1, k === 1 ? "mid" : null, k === 5 ? "mudcut" : "mud"));
+    if (k < 3) q.push(seg(P, [mid, f, 0], [mid, f, H], { tone: k === 0 ? "hi" : "lo" }));
+    const s = []; for (const sx of [x + 3, x + W - 3]) for (let z = 6; z < H; z += 14) s.push([sx, z]);
+    for (const [sx, z] of s) if (dot[k]) q.push(face(P, Array.from({ length: 14 }, (_, m) => [sx + dot[k] * Math.cos(m * 0.4488), f, z + dot[k] * Math.sin(m * 0.4488)]), 1, null, k === 5 ? "mudcut" : "mud"));
+    if (k < 2) q.push(dots(P, s.map(([sx, z]) => [sx, f, z]), { size: 1.1, tone: "hi" }));
+    if (on) for (const sx of [x + 2, x + W - 8]) q.push(box(P, sx, y - 3, 0, 6, 14, 2, { tone: "mid" }));
+    q.push(`<g class="tapetext">${box(P, x + 12, 40, 0, 21, 13, 2, { tone: on ? "hi" : "lo", className: on ? "tape" : "" })}${on ? onFloor(P, x + 22.5, 50, 2, String(k), 11, { tone: "hi", anchor: "middle" }) : ""}</g>`);
+    if (!on) q.push(onFloor(P, x + 22.5, 50, 2, String(k), 11, { tone: "mid", anchor: "middle" }));
+    return q.join("");
+  };
+  for (let k = 0; k < 6; k++) out.push(bay(k));
+  /* cans, one per gallon to buy */
+  const can = (n, x0, cls) => { let q = ""; for (let k = 0; k < Math.min(n, 20); k++) { const c = k % 10, x = x0 + c * 13, z = Math.floor(k / 10) * 11; q += S(cylinder(x, 88, 5.6, z, 9.6, P, 26), { tone: "mid", inner: L(sideArc(x, 88, 5.6, z + 7, P, 18), { tone: "faint" }) }) + S(cylinder(x, 88, 4.8, z + 9.6, 0.8, P, 24), { tone: "hi", className: cls }); } return q; };
+  out.push(can(o.primerCans, -136, ""), can(o.cans, -136 + Math.min(10, o.primerCans) * 13 + 12, "tape"));
+  if (i.light === "harsh") {
+    out.push(S(cylinder(143, 26, 6, 0, 2.4, P, 26), { tone: "mid" }), S(cylinder(143, 26, 1.3, 2.4, 58, P, 14), { tone: "mid", crease: "none" }), box(P, 137, 18, 60, 11, 15, 12, { tone: "hi", r: 1.6, bevel: 0.5 }));
+    out.push(face(P, [[139, 33, 62], [146, 33, 62], [146, 33, 70], [139, 33, 70]], 3, "mid", "tapeface"));
+  }
+  return out.join("");
+}
+
+/* ---------- 9. two rooms and a wall ---------- */
+const P9 = cam([...boxCorners({ x: -136, y: -66, w: 272, d: 132, r: 8 }, -13, 0), [-104, 0, 56], [104, 0, 60]], 60, 38, 14);
+function figSound(i, o) {
+  const P = P9, w = WALLS[i.wall], K = 5, H = 34, Y0 = -56, Y1 = 56, out = [];
+  out.push(deck(P, { x: -136, y: -66, w: 272, d: 132, r: 8 }, 0, 8, {}));
+  for (let y = -50; y <= 50; y += 10) out.push(seg(P, [-130, y, 0], [130, y, 0], { tone: "faint" }));
+  const D = w.f === "stagger" ? 27.5 : w.f === "steel" ? 18 : 17.5, sum = (l) => l.reduce((s, t) => s + Math.abs(t) * K, 0), chan = w.chan ? 2.6 : 0;
+  const total = sum(w.a) + D + chan + sum(w.b), xl = -total / 2;
+  const arc = (cx, r, span, op) => { const pts = Array.from({ length: 41 }, (_, k) => { const t = -span + 2 * span * k / 40; return [cx + r * Math.cos(t), r * Math.sin(t), 0.2]; }).filter((p) => p[1] > -54 && p[1] < 54); return `<g style="opacity:${op.toFixed(2)}">${L(pathOf(pts.map(at(P))), { tone: "blue" })}</g>`; };
+  const nl = Math.max(2, Math.round(i.src / 11));
+  for (let k = 0; k < nl; k++) out.push(arc(-84, 10 + k * (70 + xl) / (nl - 1), 0.95, 1));
+  /* speaker, seen from its sound side */
+  const sp = -112; out.push(box(P, sp, -14, 0, 26, 28, 3, { tone: "lo" }), box(P, sp + 2, -12, 3, 22, 24, 44, { tone: "hi", r: 2, bevel: 0.8 }));
+  const disc = (cy, cz, r) => Array.from({ length: 36 }, (_, k) => [sp + 24.05, cy + r * Math.cos(k * 0.17453), cz + r * Math.sin(k * 0.17453)]);
+  for (const [z, r, s] of [[17, 9, 0], [17, 6.4, 2], [17, 2.4, 0], [35, 5, 0], [35, 2, 2]]) out.push(face(P, disc(0, z, r), s, "mid"));
+  out.push(dots(P, [[sp + 24, -9, 6], [sp + 24, 9, 6], [sp + 24, -9, 44], [sp + 24, 9, 44]], { size: 0.8 }));
+  /* wall, layer by layer */
+  let x = xl;
+  const sheet = (t) => { const s = box(P, x, Y0, 0, Math.abs(t) * K, Y1 - Y0, H, { tone: "hi", r: 0, className: t < 0 ? "brd" : "" }); x += Math.abs(t) * K; return s; };
+  for (const t of w.a) out.push(sheet(t));
+  const step = w.f === "steel" ? 36 : w.f === "stagger" ? 18 : 24, ys = []; for (let y = Y0; y < Y1 - 7; y += step) ys.push(y); ys.push(Y1 - 7.5);
+  ys.forEach((y, k) => {
+    const next = ys[k + 1], off = w.f === "stagger" && k % 2 ? D - 17.5 : 0;
+    if (w.f === "steel") out.push(box(P, x, y, 0, D, 1.2, H, { tone: "mid", r: 0 }), box(P, x, y, 0, 1.2, 7, H, { tone: "mid", r: 0 }), box(P, x + D - 1.2, y, 0, 1.2, 7, H, { tone: "mid", r: 0 }));
+    else {
+      if (w.ins && off) out.push(box(P, x, y, 0, off - 0.6, 7.5, H - 3, { tone: "lo", r: 0, className: "wool" }));
+      out.push(box(P, x + off, y, 0, 17.5, 7.5, H, { tone: "mid", r: 0 }), L([0.33, 0.66].map((q) => lineOnTop([x + off + 17.5 * q, y], [x + off + 17.5 * q, y + 7.5], H, P)).join(""), { tone: "faint" }));
+      if (w.ins && w.f === "stagger" && !off) out.push(box(P, x + 18.1, y, 0, D - 18.1, 7.5, H - 3, { tone: "lo", r: 0, className: "wool" }));
+    }
+    if (next !== undefined && w.ins) {
+      const ya = y + (w.f === "steel" ? 7.4 : 7.9), len = next - ya - 0.4;
+      if (len > 1) { out.push(box(P, x + 1.4, ya, 0, D - 2.8, len, H - 3, { tone: "lo", r: 0, className: "wool" })); const z = []; for (let q = 0; q <= 8; q++) z.push(iso([x + 1.4 + (q % 2) * (D - 2.8), ya + len * q / 8, H - 3], P)); out.push(L(pathOf(z), { tone: "mid" })); }
+    }
+  });
+  x += D;
+  if (chan) { for (const z of [6, 24]) out.push(box(P, x, Y0, z, chan, Y1 - Y0, 3, { tone: "hi", r: 0 })); x += chan; }
+  for (const t of w.b) out.push(sheet(t));
+  if (i.gap > 0) { const g = Math.max(0.5, i.gap * 0.28); out.push(face(P, [[x + 0.1, Y0, 0], [x + 0.1, Y1, 0], [x + 0.1, Y1, g], [x + 0.1, Y0, g]], 0, "red", "bad"), face(P, [[xl, Y1 + 0.1, 0], [x, Y1 + 0.1, 0], [x, Y1 + 0.1, g], [xl, Y1 + 0.1, g]], 0, "red", "bad")); }
+  /* what gets through */
+  const nr = Math.round(o.through / 11 + 0.3), op = Math.min(1, 0.25 + o.through / 60);
+  for (let k = 0; k < nr; k++) out.push(arc(x - 26, 38 + k * (62 / nl) * 1.05, 0.85, op));
+  /* meter on a stand */
+  const mx = 100, r = 15, z0 = 40;
+  out.push(S(cylinder(mx, 0, 9, 0, 3, P, 32, 0.6), { tone: "mid" }), S(cylinder(mx, 0, 1.6, 3, z0 - r - 3, P, 16), { tone: "mid" }));
+  const c = (y, q, m = 48) => Array.from({ length: m }, (_, k) => [mx + q * Math.cos(k / m * 6.2832), y, z0 + q * Math.sin(k / m * 6.2832)]);
+  out.push(face(P, c(0, r), 0, "mid"), face(P, c(5, r), 3, "hi"), L(pathOf(c(5, r - 1.8).map(at(P)), true), { tone: "lo" }));
+  const ang = (v) => (225 - Math.min(100, v) * 2.7) * Math.PI / 180, ra = (a, q) => [mx + q * Math.cos(a), 5.1, z0 + q * Math.sin(a)];
+  for (let k = 0; k <= 10; k++) out.push(seg(P, ra(ang(k * 10), r - (k % 5 ? 4 : 5.4)), ra(ang(k * 10), r - 1.8), { tone: k % 5 ? "lo" : "hi" }));
+  out.push(seg(P, ra(ang(o.through) + Math.PI, 3), ra(ang(o.through), r - 4), { tone: "lit", className: "bold", free: "start" }), dots(P, [ra(0, 0)], { size: 1.3, tone: "hi" }));
+  return out.join("");
+}
