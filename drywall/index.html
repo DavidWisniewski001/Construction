@@ -173,7 +173,7 @@ dl div{display:grid;grid-template-columns:5em 1fr;gap:12px;padding:2px 0}dt{font
 .f-shadow{fill:#101512}.f-gap{fill:var(--anatomy-mid);fill-opacity:.35}.f-gap.bad{fill:var(--red);fill-opacity:.5}.iso-line.bold{stroke-width:2.2px}
 .iso-face-text{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:600;letter-spacing:0}
 @media(max-width:900px){.intro,.bench,.learn,.ends{grid-template-columns:minmax(0,1fr)}.panel{border-inline-start:0;border-top:1px solid var(--rule);order:2}.stage{padding:8px 4px 10px}.stage svg{width:116%;margin-inline-start:-8%}.cause{order:3}.res{order:4}.res th,.res td{padding:8px 10px}.prob{padding:32px 0}body{font-size:16px}}
-@media(max-width:900px){.bench{margin-inline:-16px}.stage{display:contents}.stage svg{width:100%;margin:0;position:sticky;top:48px;z-index:2;background:var(--field);border-bottom:1px solid var(--rule)}.stage.peek svg{box-shadow:inset 0 0 0 3px var(--blue)}.note{order:1;padding:10px 20px 14px}}
+@media(max-width:900px){.bench{margin-inline:-16px}.stage{display:contents}.stage svg{width:100%;margin:0;display:block;background:var(--field)}.stage.peek svg{box-shadow:inset 0 0 0 3px var(--blue)}.note{order:1;padding:10px 20px 14px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #finish .tapetext .iso-face-text[data-tone],#coats .iso-face-text[data-tone]{fill:var(--tape-ink)}
 .oth{margin-top:20px}.dim{opacity:.55}.steelface{fill:var(--anatomy-mid)}#sound .iso-line[data-tone="blue"]{stroke-width:1.6px}
@@ -182,6 +182,8 @@ dl div{display:grid;grid-template-columns:5em 1fr;gap:12px;padding:2px 0}dt{font
 .eq sup{line-height:0;font-size:.7em}
 .f-face.paint{fill:var(--paint)}.f-face.show{fill:var(--mud)}.nap>.iso-top,.nap>.iso-shade{fill:var(--paint)}.f-cone{fill:var(--blue);fill-opacity:.13}.f-face.miss{fill:var(--red)}.f-face.old{fill:var(--mudcut);fill-opacity:.55}
 #nav a{padding-inline-end:12px}
+/* side panel and tablet widths: picture beside its controls, nothing pinned */
+@media(min-width:641px) and (max-width:900px){.bench{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}.stage{display:flex}.note{padding:8px 14px 0}.panel{border-top:0;border-inline-start:1px solid var(--rule);padding:16px 14px}}
 </style></head><body class="iso" data-theme="light">
 <header class="top"><div class="in"><h1>Drywall you can test before you hang it</h1><p id="lede"></p></div></header>
 <nav id="nav" aria-label="Problems"></nav><main id="main"></main><footer id="end"></footer>
