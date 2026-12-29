@@ -67,3 +67,14 @@ dl div{display:grid;grid-template-columns:5em 1fr;gap:12px;padding:2px 0}dt{font
 #nav a{padding-inline-end:12px}
 /* side panel and tablet widths: picture beside its controls, nothing pinned */
 @media(min-width:641px) and (max-width:900px){.bench{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}.stage{display:flex}.note{padding:8px 14px 0}.panel{border-top:0;border-inline-start:1px solid var(--rule);padding:16px 14px}}
+.f-face.ghost{fill:none}.f-face.sheetw{fill:var(--damp);fill-opacity:.8}.grn>.iso-top,.grn>.iso-shade{fill:var(--green)}.blu>.iso-top,.blu>.iso-shade{fill:var(--paint)}.f-face.stain{fill:var(--stain);fill-opacity:.75}.f-face.water{fill:var(--paint);fill-opacity:.8}.f-face.wood{fill:var(--mudcut)}.f-face.primed{fill:var(--damp)}.f-face.wallp{fill:var(--damp)}.ins>.iso-top,.ins>.iso-shade{fill:var(--pink)}.f-cone.no{fill:var(--red)}
+.iso{--green:#c3d8c0;--stain:#b98a4e;--pink:#ecd3cf}.iso[data-theme="dark"]{--green:#46604a;--stain:#8f6a3a;--pink:#5d4543}
+/* parts of the lesson */
+#tabs{display:flex;flex-wrap:wrap;padding:0 clamp(16px,3vw,32px);max-width:1240px;margin:0 auto}
+#tabs button{flex:none;background:none;border:0;border-bottom:4px solid transparent;padding:10px 0 8px;margin-inline-end:26px;min-height:48px;white-space:nowrap;cursor:pointer;font-weight:500;color:var(--soft)}#tabs button:hover{color:var(--ink)}#tabs [aria-selected=true]{color:var(--ink);font-weight:600;border-color:var(--ink)}#tabs button:focus-visible{outline-offset:-3px}
+[hidden]{display:none!important}.onward{padding-top:6px;padding-bottom:44px;font-size:19px;font-weight:500}.ref a{white-space:nowrap}
+.books{padding-top:40px;padding-bottom:48px}.books>.story{margin:12px 0 26px;max-width:70ch}.books h3{margin-top:8px}.vols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 52px;margin-bottom:34px}.books article{border-top:2px solid var(--ink);padding-top:14px}
+.cite div{grid-template-columns:4.6em 1fr auto;padding:10px 0;border-bottom:1px solid var(--rule);align-items:baseline}.books dt{font-family:inherit;font-style:normal;font-weight:500}.cite button{background:none;border:1px solid var(--rule);border-radius:2px;padding:6px 11px;min-height:40px;font-size:15px;cursor:pointer}.cite button:hover{border-color:var(--ink)}.facts{margin-top:10px}.facts div{grid-template-columns:7em 1fr}.books .ends{margin-top:34px}.books .ends ul{padding-inline-start:1.2em}.books .ends li{padding:4px 0}.cov thead th{color:var(--soft);font-size:15px}
+#end ul{max-width:92ch}
+@media(max-width:900px){.vols{grid-template-columns:minmax(0,1fr)}.cite div{grid-template-columns:1fr auto}.cite dd{grid-column:1/-1;grid-row:2}}
+.hdr>.iso-shade{fill:var(--tape)}.f-face.mudcut.soft{fill-opacity:.6}.iso-dots[data-tone="blue"] circle{fill:var(--blue);opacity:.9}.iso-dots[data-tone="red"] circle{fill:var(--red);opacity:.9}

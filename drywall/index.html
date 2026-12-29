@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive drywall lesson</title>
-<meta name="claude:search" content="An interactive drywall lesson built from problems in two drywall books, Myron Ferguson's and Black and Decker's. Learners change wall length, joist spacing, screw length, compound width, drying time, finish level, paint rolling, popcorn and knock-down ceiling texture, curve radius and soundproofing and watch isometric figures, results and worked math update. Also a drywall estimating explainer and hanging and taping trainer.">
+<meta name="claude:search" content="An interactive drywall lesson with 29 problems from two drywall books, Myron Ferguson's and Black and Decker's, and a books tab with full citations. Learners change wall length, joist spacing, screw length, compound width, drying time, finish level, paint rolling, popcorn and knock-down ceiling texture, curve radius, soundproofing, archways, soffits, cement board, veneer plaster, sanding, patches and water damage and watch isometric figures, results and worked math update. Also a drywall estimating explainer and hanging and taping trainer.">
 <style>
 .iso{
   --anatomy-page:#0b0b0b;--anatomy-card:#131313;--anatomy-text:#a3a3a3;--anatomy-strong:#e6e6e6;--anatomy-muted:#6e6e6e;
@@ -184,9 +184,20 @@ dl div{display:grid;grid-template-columns:5em 1fr;gap:12px;padding:2px 0}dt{font
 #nav a{padding-inline-end:12px}
 /* side panel and tablet widths: picture beside its controls, nothing pinned */
 @media(min-width:641px) and (max-width:900px){.bench{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}.stage{display:flex}.note{padding:8px 14px 0}.panel{border-top:0;border-inline-start:1px solid var(--rule);padding:16px 14px}}
+.f-face.ghost{fill:none}.f-face.sheetw{fill:var(--damp);fill-opacity:.8}.grn>.iso-top,.grn>.iso-shade{fill:var(--green)}.blu>.iso-top,.blu>.iso-shade{fill:var(--paint)}.f-face.stain{fill:var(--stain);fill-opacity:.75}.f-face.water{fill:var(--paint);fill-opacity:.8}.f-face.wood{fill:var(--mudcut)}.f-face.primed{fill:var(--damp)}.f-face.wallp{fill:var(--damp)}.ins>.iso-top,.ins>.iso-shade{fill:var(--pink)}.f-cone.no{fill:var(--red)}
+.iso{--green:#c3d8c0;--stain:#b98a4e;--pink:#ecd3cf}.iso[data-theme="dark"]{--green:#46604a;--stain:#8f6a3a;--pink:#5d4543}
+/* parts of the lesson */
+#tabs{display:flex;flex-wrap:wrap;padding:0 clamp(16px,3vw,32px);max-width:1240px;margin:0 auto}
+#tabs button{flex:none;background:none;border:0;border-bottom:4px solid transparent;padding:10px 0 8px;margin-inline-end:26px;min-height:48px;white-space:nowrap;cursor:pointer;font-weight:500;color:var(--soft)}#tabs button:hover{color:var(--ink)}#tabs [aria-selected=true]{color:var(--ink);font-weight:600;border-color:var(--ink)}#tabs button:focus-visible{outline-offset:-3px}
+[hidden]{display:none!important}.onward{padding-top:6px;padding-bottom:44px;font-size:19px;font-weight:500}.ref a{white-space:nowrap}
+.books{padding-top:40px;padding-bottom:48px}.books>.story{margin:12px 0 26px;max-width:70ch}.books h3{margin-top:8px}.vols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 52px;margin-bottom:34px}.books article{border-top:2px solid var(--ink);padding-top:14px}
+.cite div{grid-template-columns:4.6em 1fr auto;padding:10px 0;border-bottom:1px solid var(--rule);align-items:baseline}.books dt{font-family:inherit;font-style:normal;font-weight:500}.cite button{background:none;border:1px solid var(--rule);border-radius:2px;padding:6px 11px;min-height:40px;font-size:15px;cursor:pointer}.cite button:hover{border-color:var(--ink)}.facts{margin-top:10px}.facts div{grid-template-columns:7em 1fr}.books .ends{margin-top:34px}.books .ends ul{padding-inline-start:1.2em}.books .ends li{padding:4px 0}.cov thead th{color:var(--soft);font-size:15px}
+#end ul{max-width:92ch}
+@media(max-width:900px){.vols{grid-template-columns:minmax(0,1fr)}.cite div{grid-template-columns:1fr auto}.cite dd{grid-column:1/-1;grid-row:2}}
+.hdr>.iso-shade{fill:var(--tape)}.f-face.mudcut.soft{fill-opacity:.6}.iso-dots[data-tone="blue"] circle{fill:var(--blue);opacity:.9}.iso-dots[data-tone="red"] circle{fill:var(--red);opacity:.9}
 </style></head><body class="iso" data-theme="light">
 <header class="top"><div class="in"><h1>Drywall you can test before you hang it</h1><p id="lede"></p></div></header>
-<nav id="nav" aria-label="Problems"></nav><main id="main"></main><footer id="end"></footer>
+<div id="tabs" role="tablist" aria-label="Parts of the lesson"></div><nav id="nav" aria-label="Problems"></nav><main id="main"></main><footer id="end"></footer>
 <script type="module">
 const AZIMUTH = 45;
 const ELEVATION = 30;
@@ -1040,6 +1051,85 @@ function oldModel({ year, job, tool, paint, hours, soak }) {
   return { test, state, ok: state === "ok", prep: job === "scrape" ? "scrape" : "paint", soakLeft: Math.max(0, 20 - soak), dryLeft: Math.max(0, 24 - hours) };
 }
 
+/* Problems 5, 6, 9, 10, 15 to 17 and 20 to 29. Inches unless a name says otherwise. */
+const RAD = Math.PI / 180;
+function gableModel({ A, B, p }) {
+  const per = p / 12, W = A * 12, half = W / 2, C = (48 - B) / per, reach = C < half - EPS;
+  const top = reach ? W - 2 * C : 0, rise = half * per, area = reach ? W * 48 - C * (48 - B) : W * B + half * rise;
+  return { per, C, reach, top, ang: Math.atan(per) / RAD, peak: 48 + B + rise, area: area / 144, len: Math.ceil(A / 2 - EPS) * 2, slope: reach ? Math.hypot(C, 48 - B) : Math.hypot(half, rise) };
+}
+function floatModel({ d, how, glue }) {
+  const free = how === "float", open = free ? 0 : d, bend = free ? Math.atan(d / 7) / RAD : 0;
+  const screws = (free ? 9 : 10) * (glue === "yes" ? 2 : 4);
+  return { open, bend, screws, saved: 100 * (1 - screws / 40), state: open > EPS ? "crack" : d > EPS ? "ride" : "still" };
+}
+function sandModel({ h, grit, mud, tool }) {
+  const big = Math.abs(h) > 1 / 16 + EPS;
+  const state = tool === "power" ? "dig" : big ? (h > 0 ? "widen" : "fill") : tool === "wet" && h > 1 / 64 + EPS ? "blunt" : tool === "wet" ? "ok" : grit < 120 ? "scratch" : mud === "light" && grit < 150 ? "soft" : "ok";
+  return { state, ok: state === "ok", big, gap: Math.max(0, h), hollow: Math.max(0, -h), dust: { pole: 100, vac: 5, wet: 0, power: 100 }[tool] };
+}
+function roundModel({ ang, len, eps }) {
+  const round = ang >= 120 && len > 4, wander = eps / Math.sin(ang * RAD), R = 0.125 / (1 / Math.sin(ang / 2 * RAD) - 1);
+  return { round, wander, times: 1 / Math.sin(ang * RAD), R, wide: 2 * R / Math.tan(ang / 2 * RAD), why: ang < 120 ? "angle" : len <= 4 ? "short" : "round" };
+}
+function archModel({ w, rise, kind }) {
+  const h = w / 2 * rise, R = (w * w / 4 + h * h) / (2 * h), th = 2 * Math.asin(Math.min(1, w / (2 * R))), arc = R * th;
+  const state = kind === "half" ? "score" : R >= 32 - EPS ? "dry" : R >= 20 - EPS ? "wet" : "tight";
+  return { h, R, th, arc, state, ok: state !== "tight", layers: kind === "half" ? 1 : 2, cuts: kind === "half" ? Math.max(0, Math.ceil(arc - EPS) - 1) : 0, open: kind === "half" ? 0.5 / R : 0, bead: 2 * (arc + 3), staples: 2 * (Math.floor(arc / 2) + 1) };
+}
+function domeModel({ D, f, s, pos }) {
+  const hole = D - 2 * f + 0.5, off = pos === "on" ? 0 : s / 2, xs = [];
+  for (let k = -8; k <= 8; k++) xs.push(k * s + off);
+  const cut = xs.filter((x) => Math.abs(x) - 0.75 < hole / 2 - EPS);
+  return { hole, cut: cut.length, cutX: cut, lap: f - 0.25, state: cut.length ? "cut" : "fits", area: Math.PI * hole * hole / 576 };
+}
+function soffitModel({ cab, ext, drop, L, light, dir }) {
+  const w = cab + ext, frame = w - 0.625, bars = Math.ceil(L * 12 / 16 - EPS) + 1;
+  return { w, frame, bars, area: L * (w + drop) / 12, bead: L, block: dir === "par" ? w - 1.5 : 0, state: light === "cans" && ext < 8 ? "light" : "ok" };
+}
+function cementModel({ board, barrier, s, where, sp, gap }) {
+  const max = where === "wall" ? 8 : 6;
+  const f = [board === "green" && "green", s > 16 && "span", board !== "dens" && board !== "green" && barrier === "no" && "bare", sp > max && "screws", where === "wall" && gap < 0.25 - EPS && "gap"].filter(Boolean);
+  const rows = Math.ceil(36 / sp - EPS) + 1, studs = Math.floor(60 / s + EPS) + (60 % s ? 2 : 1);
+  return { faults: f, ok: !f.length, max, rows, studs, screws: rows * studs, wets: board === "green" || (board !== "dens" && barrier === "no") };
+}
+function garageModel({ type, g, above, H, L }) {
+  const need = type === "att" || g <= 3, up = H > 9, rows = Math.ceil(H / 4 - EPS), pcs = Math.ceil(L / 16 - EPS);
+  return { need, up, ceil: above === "yes", seams: up ? (Math.ceil(L / 4 - EPS) - 1) * H : (rows - 1) * L, butts: up ? 0 : rows * (pcs - 1), sheets: up ? Math.ceil(L / 4 - EPS) : rows * pcs, flatButts: rows * (pcs - 1), rows };
+}
+function basementModel({ wet, sys, ins, gap, vb }) {
+  const stud = sys === "stud", depth = stud ? (ins === "foam" ? 2 : 0) + gap + 4 : 2;
+  const state = wet === "yes" ? "damp" : ins === "batt" ? "batt" : vb === "yes" ? "vapor" : !stud && ins !== "none" ? "furr" : stud && ins === "none" && gap < 0.5 - EPS ? "touch" : "ok";
+  return { state, ok: state === "ok", depth, lost: 600 - (20 - depth / 6) * (30 - depth / 6) };
+}
+function trowelModel({ kind, wait, t, area }) {
+  const hand = kind === "trowel", gal = area * t / 12 * 7.4805;
+  const state = hand ? (wait > 10 ? "stiff" : "ok") : wait < 7 ? "wet" : wait > 15 ? "stiff" : "ok";
+  return { gal, pails: Math.ceil(gal / 5 - EPS), state, ok: state === "ok" };
+}
+function veneerModel({ sys, base, stop, area }) {
+  const two = sys === "two", lo = two ? 1 / 8 : 1 / 16, hi = two ? 7 / 32 : 3 / 32, g = (t) => area * t / 12 * 7.4805;
+  return { two, lo, hi, galLo: g(lo), galHi: g(hi), wait: two ? 2 : 0, state: base === "gray" ? "base" : stop === "feather" ? "seam" : "ok", cost: 125 };
+}
+function paperModel({ cover, coats, sand, prep, stain }) {
+  const f = [stain === "open" && "bleed", coats < 3 && "coats", sand === "no" && "rough", prep === "bare" && "bare", prep === "paint" && "size"].filter(Boolean);
+  const flaws = (coats < 3 ? 3 - coats : 0) + (sand === "no" ? 1 : 0);
+  return { faults: f, ok: !f.length, flaws, show: !flaws ? 0 : Math.min(3, flaws + { thin: 1, reg: 0, heavy: -1 }[cover]) };
+}
+function popModel({ len, t, shr, now }) {
+  const pen = Math.max(0, len - t), gap = pen * shr / 100;
+  return { pen, gap, state: now === "fixed" ? "fixed" : gap < EPS ? "tight" : now === "push" ? "popped" : "loose" };
+}
+const HOW = { fill: 0, mesh: 1, bevel: 2, strips: 2, frame: 3 };
+function patchModel({ d, s, how }) {
+  const need = d <= 0.5 + EPS ? 0 : d <= 5 + EPS ? 1 : d < s - 1.5 - EPS ? 2 : 3, r = HOW[how];
+  return { need, state: r < need ? "weak" : r > need ? "over" : "ok", strip: how === "strips" ? d + 6 : 0, piece: how === "strips" ? d - 1 / 8 : how === "frame" ? d - 1 / 4 : how === "bevel" ? d : 0, coats: how === "frame" ? 4 : 3, bay: s - 1.5 };
+}
+function leakModel({ leak, dry, shape, mold, seal }) {
+  const state = leak === "on" ? "leak" : mold > 9 ? "mold" : dry === "no" ? "wet" : shape === "bow" ? "bow" : seal !== "oil" ? "bleed" : "ok";
+  return { state, ok: state === "ok", step: { leak: 1, mold: 2, wet: 3, bow: 4, bleed: 5, ok: 6 }[state] };
+}
+
 /* END MODELS */
 /* Every word on the page. To add a language, add a second object with the same keys. */
 const fr = (x, d = 64) => { const n = Math.round(x * d); if (!n) return "0"; const w = Math.trunc(n / d); let a = Math.abs(n % d), b = d; while (a && a % 2 === 0) { a /= 2; b /= 2; } return (w || !a ? (n < 0 && !w ? "−" : "") + w : n < 0 ? "−" : "") + (a ? (w ? " " : "") + a + "/" + b : ""); };
@@ -1063,9 +1153,6 @@ const T = {
     "Wires or pipes less than 1¼ in. from the front of a stud: fit a steel protector plate before you hang the sheet (Black & Decker p. 36).",
     "Fire-rated panels: fasteners no more than 8 in. apart on every framing member, or the panel can come off early in a fire (Ferguson p. 105).",
     "In an old house, have dust-making work checked for lead paint and asbestos first. That warning is added."],
-  coverT: "What this covers",
-  cover: [["Seams on a wall", "Ferguson 9, 11–12", "B&D 34–35, 48"], ["Ordering a room", "Ferguson 14–18, 38", "B&D 22, 35"], ["Ceiling spacing and screws", "Ferguson 3–6, 9, 48, 52, 105", "B&D 47, 87"], ["Screws and hidden cables", "", "B&D 20, 36, 47"], ["Flattening a seam", "Ferguson 3, 67, 76–77, 83, 102–103", "B&D 57, 61, 75, 78"], ["Timing three coats", "Ferguson 36–37, 61–62, 74, 79, 84", "B&D 24, 68"], ["Finish level and paint", "Ferguson 121", "B&D 62–63, 98"], ["Rolling paint", "Ferguson 120–124", "B&D 86, 98–105"], ["Spraying a popcorn ceiling", "Ferguson 125–128", "B&D 84–88"], ["Knock-down texture", "Ferguson 128–131", "B&D 88–91"], ["Old popcorn ceilings", "Ferguson 125, 128", "B&D 84, 150"], ["Bending round a curve", "Ferguson 4, 8, 97–99", "B&D 110, 112–113"], ["Quieting a wall", "Ferguson 106", "B&D 124–127, 130"]],
-  leftT: "Not built yet", left: "Gable-end cuts, adhesive and floating corners, sanding, rounded corners, archways, domes, soffits, cement board, garages and basements, swirl and trowel textures, veneer plaster, wallpaper prep, and repairs.",
   mismatchT: "Where the books disagree",
   mismatch: ["<b>Which face to wet for a curve.</b> Ferguson wets the side that gets squeezed (p. 98). Black & Decker wets the side that gets stretched (p. 113). Those are opposite faces, so follow the panel maker's instructions.", "<b>Texture on ⅝ in. ceilings.</b> Ferguson disagrees with himself: his table stops at 16 in. joists (p. 3), but his texture section allows 24 in., hung across the joists (p. 125). Black & Decker also allows 24 in. (p. 87).", "<b>Orange-peel spray distance.</b> Ferguson holds the gun 2 to 3 ft away (p. 129), Black & Decker about 18 in. (p. 89).", "<b>Priming before texture.</b> Ferguson says to prime new drywall first (p. 125), then says orange-peel and knock-down can go straight over fresh taping (p. 129). Black & Decker primes first, above all if you will tool the texture (p. 86).", "<b>Rolling a popcorn ceiling.</b> Ferguson allows a long-nap roller with flat oil paint (p. 128). Black & Decker warns that rollers lift the grains and says to spray (p. 84).", "<b>Screws at 24 in. framing.</b> Ferguson: 10 in. on ceilings, 16 in. on walls (p. 48). Black & Decker: 12 in. on both (p. 47).", "<b>Studs behind a curve.</b> Black & Decker wants 6 in. for any radius under 3 ft (p. 113), but repeats Ferguson's 9 in. for flexible sheet at 32 in. (p. 110).", "<b>Upright sheets.</b> Ferguson says they add up to 25% more seam (p. 55), but his drawing goes from 12 ft to 16 ft, which is 33% more. Black & Decker words it correctly: laying them flat cuts taping by 25% (p. 34).", "Where they differ, the tighter limit is the safer choice until you have the maker's data sheet."],
 };
@@ -1353,6 +1440,342 @@ T.p = {
     recap: "Seal first. Then add mass, insulation or a split frame.",
   },
 };
+
+/* Words for the problems in model-more.js, the tabs, and the books page. */
+const F1 = (v, u = "") => n1(v) + u;
+Object.assign(T.p, {
+  float: {
+    nav: "Floating corners", name: "Corners that float, and glue", ref: "Ferguson, Ch. 3, floating corners p. 53; adhesive pp. 49–50",
+    story: "The framing over a wall lifts a little as the house dries and settles. The corner where the ceiling meets the wall is where it shows. Ferguson leaves the screws out of the last 7 in. of ceiling and the top 8 in. of wall.",
+    ask: "The ceiling framing lifts ⅛ in. In a floating corner, what happens to the ceiling sheet?", opts: ["It pulls away from the wall by ⅛ in.", "It bends about 1° and stays on the wall", "It cracks 7 in. from the wall"], ans: 1,
+    why: "Nothing holds the last 7 in. to the framing, and the wall sheet props the edge up. A ⅛ in. rise over 7 in. is a slope of about 1°, which the sheet can take.",
+    inp: { d: ["Framing lifts", "δ"], how: ["Corner fastening", ""], glue: ["Adhesive on the framing", ""] }, how: { fixed: "Screwed to the edge", float: "Floating" }, glue: { no: "No", yes: "Yes" },
+    presets: ["Floating", "Screwed to the edge", "Floating, glued", "Nothing moves"],
+    out: { state: "The corner", open: "Gap at the tape", bend: "Bend in the ceiling sheet", screws: "Screws in one 12 ft wall sheet", saved: "Fewer screws than usual" },
+    st: { crack: "opens, and the tape cracks", ride: "flexes and stays shut", still: "nothing has moved" },
+    note: "A slice through the corner, seen from the end. The lift is drawn nine times too big. Blue is the 7 in. with no screws in it. Yellow is adhesive.",
+    theory: ["Tape and dried compound barely stretch. If both sheets are screwed right at the corner, any movement between ceiling and wall framing lands on the tape. Move the first screw back and the same movement is spread along a strip of sheet that can bend.", "Adhesive does a related job in the middle of the sheet: it holds the whole length of the stud, so you need fewer screws and get fewer pops."],
+    eq: "bend = arctan( δ / 7 in. )", sym: [["δ", "how far the framing moves, in."], ["7 in.", "first ceiling screw from the wall; on the wall, 8 in. down"]],
+    lim: "The fastening distances and adhesive steps are Ferguson's. The movement, the bend and the screw count are added. The count is for a 4 × 12 ft sheet laid flat on 16 in. studs with 4 screws a stud, or 2 with adhesive. He says adhesive saves up to 75%. It won't hold over a plastic vapor barrier or over insulation paper lapped across the studs, and it needs 48 hours before taping.",
+    two: "Black & Decker uses the same ⅜ in. bead, stopped 6 in. from the sheet edge (p. 46). For the peak of a pitched ceiling it bends 16 in. wide metal flashing into the angle, fastens one side only, and keeps the first screws 12 in. back (p. 51).",
+    steps: (i, o) => [`The framing lifts <b>${fr(i.d)} in.</b>`, i.how === "float" ? `Spread over 7 in.: arctan(${fr(i.d)} ÷ 7) = <b>${o.bend.toFixed(2)}°</b>. The gap at the tape is 0.` : `The sheet is held at its edge, so all of it, <b>${fr(o.open)} in.</b>, opens at the tape.`, `Screws: ${i.how === "float" ? "9 studs, because the first sheet in the corner skips the corner stud" : "10 studs"} × ${i.glue === "yes" ? 2 : 4} = <b>${o.screws}</b>.`],
+    q: "Two wall sheets meet in a corner. Which one do you screw at the corner?", qo: ["The first one up", "The second one", "Both"], qa: 1,
+    qw: ["The second sheet butts against the first and holds it in place, so the first needs no screws there.", "Leave the first sheet loose at the corner. The second one is screwed, and pins the first behind it."],
+    recap: "Keep screws back from inside corners and the sheet bends instead of the tape breaking. Next: a wall with a sloping top.",
+  },
+  gable: {
+    nav: "Gable walls", name: "Cutting a gable wall", ref: "Ferguson, Ch. 3, gable walls p. 58; seam under the ridge p. 15",
+    story: "The end wall of a room follows a sloped ceiling. The bottom sheet is up. The next one needs its two top corners cut to the slope. You have a tape measure and a 4 ft T-square.",
+    ask: "Each side of the wall stands 18 in. above the bottom sheet. If the ceiling were steeper, what would happen to C, the distance in from the end to where a full 4 ft of sheet fits?", opts: ["C gets longer", "C gets shorter", "C stays the same"], ans: 1,
+    why: "The ceiling still has to climb from 18 in. to 48 in. A steeper slope gets there in less distance.",
+    inp: { A: ["Wall length", "A"], B: ["End height above the first sheet", "B"], p: ["Ceiling slope", "p"] },
+    presets: ["8 in 12 slope", "Low slope", "Steep slope", "Low and narrow"],
+    out: { C: "C, in from each end", top: "Full-height top edge", slope: "Length of each slanted cut", ang: "Slope angle", len: "Sheet to buy", peak: "Peak above the floor" }, none: "none, the peak is below 4 ft",
+    note: "The tinted sheet is the one you're cutting. Blue is B, red is C, and the yellow square stands where 4 ft just fits. The offcuts lie in front.",
+    theory: ["You don't need the angle. Two lengths fix the cut: B up the end, and C along the top. Join the two marks with a chalk line. Ferguson finds C by standing the square on the bottom sheet and sliding it outward until it touches the ceiling.", "Behind that is one idea: along a slope, height and distance grow in step. If you know the slope you can work out C instead of measuring it, and use one to check the other."],
+    eq: "C = (48 − B) × 12 / p", sym: [["A", "wall length"], ["B", "height of the end, measured from the top of the first sheet"], ["C", "distance from the end to where the 4 ft sheet meets the ceiling"], ["p", "inches of rise in 12 in. of run"]],
+    lim: "Ferguson gives the method and no numbers, so the wall sizes and the formula are added. It treats both sides as equal and the framing as true. On a real wall measure each end, and measure C as well.",
+    steps: (i, o) => [`The ceiling has 48 − ${i.B} = <b>${48 - i.B} in.</b> to climb.`, `It climbs ${i.p} in. for every 12 in., so C = ${48 - i.B} × 12 ÷ ${i.p} = <b>${F1(o.C)} in.</b>`, o.reach ? `Top edge left at full height: ${i.A * 12} − 2 × ${F1(o.C)} = <b>${F1(o.top)} in.</b>` : `Half the wall is only ${i.A * 6} in., so the ceiling peaks before the sheet reaches 4 ft. The sheet is cut to a point.`, `Slanted cut: <b>${F1(o.slope)} in.</b>, at ${F1(o.ang)}°.`],
+    q: "Why does Ferguson plan 16 ft sheets for the end wall of a cathedral room?", qo: ["So there's no butted seam under the ridge", "They weigh less", "To have fewer offcuts"], qa: 0,
+    qw: ["The ridge can carry weight and settle, which would crack a seam on the center stud.", "It's about the seam. Weight and settling come down under the ridge, and a butted seam there would crack."],
+    recap: "Measure up the end and in along the top, then join the marks. That's the hanging done. Next: making the seams disappear.",
+  },
+  round: {
+    nav: "Wide corners", name: "Rounding a wide corner", ref: "Ferguson, Ch. 6, rounded corners pp. 94–97",
+    story: "Where a sloped ceiling meets a flat ceiling or a wall, the inside corner is often 135° or more. Ferguson doesn't try to tape a crisp line there. He rounds any corner of 120° or wider that runs longer than 4 ft.",
+    ask: "The framing is out by ⅛ in. In a 90° corner the crease wanders ⅛ in. How far does it wander in a 150° corner?", opts: ["Less, about 1/16 in.", "The same, ⅛ in.", "Twice as far, ¼ in."], ans: 2,
+    why: "The flatter the corner, the farther sideways the two surfaces have to go to meet. At 150° it doubles.",
+    inp: { ang: ["Inside angle", "θ"], len: ["Corner length", "ℓ"], eps: ["Framing out of line", "ε"] },
+    presets: ["Cathedral ceiling, 150°", "Square corner, 90°", "Short corner, 3 ft", "Just wide enough, 120°"],
+    out: { round: "How to finish it", wander: "Crease wanders", tape: "Tape", R: "Radius from a ⅛ in. fill" }, how: { round: "round it", angle: "keep it sharp, under 120°", short: "keep it sharp, 4 ft or less" }, tp: ["paper, creased", "fiberglass mesh, setting compound"], none: "not rounded",
+    note: "The corner is turned over so you can look into it. The dashed blue line is dead straight. The crease and the fill are drawn too big. Tinted compound is the rounded finish, with the 12 in. trowel across it.",
+    theory: ["Two flat surfaces meet in a line. Nudge one of them by ε and the line slides sideways by ε ÷ sin θ. At 90° that's no worse than the framing. As the corner opens toward flat it grows fast, so small faults show as a crooked corner.", "Rounding takes the line away. With no crease to follow, the eye reads the corner as straight. The first coat goes over mesh tape, about ⅛ in. thick and 4 to 5 in. wide each side."],
+    eq: "crease wander = ε / sin θ", sym: [["θ", "angle between the two surfaces, on the room side"], ["ε", "how far one surface is out of line, in."]],
+    lim: "The 120° and 4 ft rule, the tape and the coats are Ferguson's. The wander formula and the radius are added geometry. The radius is for a true arc filled ⅛ in. deep at the center; a trowel finish spreads much wider than that.",
+    steps: (i, o) => [`${i.ang}° is ${i.ang >= 120 ? "120° or more" : "under 120°"}, and ${i.len} ft is ${i.len > 4 ? "over" : "not over"} 4 ft: <b>${o.round ? "round it" : "tape it sharp"}</b>.`, `sin ${i.ang}° = ${Math.sin(i.ang * RAD).toFixed(3)}, so the crease moves <b>${o.times.toFixed(2)} times</b> as far as the framing.`, `${fr(i.eps)} × ${o.times.toFixed(2)} = <b>${o.wander.toFixed(2)} in.</b> of wander.`, o.round ? "First coat: mesh tape and setting compound. Second: more setting compound, rounded with a 12 in. trowel. Third: topping, put on with a roller." : "Finish it as a normal inside corner."],
+    two: "Black & Decker doesn't round wide corners. For corners likely to crack it suggests flexible vinyl bead, or metal flashing fastened on one side (p. 51).",
+    twoT: "The other book",
+    q: "Why use a setting compound for the heavy second coat?", qo: ["It sands more easily", "It shrinks less, so the thick middle is less likely to crack", "It's cheaper"], qa: 1,
+    qw: ["A drying compound shrinks as its water leaves. In a thick fill that can open a deep crack.", "It's harder to sand, if anything. The gain is that it hardens without much shrinking."],
+    recap: "A wide corner magnifies every fault, so take away the line. Next: sanding.",
+  },
+  sand: {
+    nav: "Sanding", name: "Sand it, fill it or widen it?", ref: "Ferguson, Ch. 5, pp. 86–93; trowel check pp. 89–90",
+    story: "Three coats are dry. You lay the straight edge of a wide trowel across a seam and it rocks. Sanding seems the obvious next step. Ferguson's limit is 1/16 in.: past that, sanding is the wrong tool.",
+    ask: "The seam stands 5/64 in. proud. What does the book do?", opts: ["Sand it flat with 120 grit", "Spread more compound on each side of it", "Cut it out and retape"], ans: 1,
+    why: "Sanding that much off would reach the tape or scuff the paper. Widening the seam hides the crown by making its slope gentler.",
+    inp: { h: ["Seam height", "h"], grit: ["Grit", ""], mud: ["Compound", ""], tool: ["Tool", ""] }, mud: { all: "All-purpose", light: "Lightweight or topping" },
+    tool: { pole: "Pole or hand sander", vac: "Sander on a vacuum", wet: "Wet sponge", power: "Belt or disc sander" },
+    presets: ["Small crown, 120 grit", "Crown over the limit", "Hollow over the limit", "Wet sponge", "Power sander"],
+    out: { state: "Verdict", next: "Do this", big: "Past the 1/16 in. limit", dust: "Dust in the air" },
+    st: { ok: "fine to sand", widen: "too high to sand", fill: "too low, sanding won't help", dig: "will dig into the sheet", blunt: "only rounds it over", scratch: "too coarse, leaves scratches", soft: "scratches this compound" },
+    nx: { ok: "sand along the seam, light and even", widen: "feather compound on both sides, none on the crown", fill: "fill the seam, then redo the third coat", dig: "use a pole sander", blunt: "dry-sand it, or widen it", scratch: "use 120 to 150, then 150 or finer", soft: "use 150 grit" }, yes: "yes", no: "no", ds: { 100: "all of it", 5: "about 5%", 0: "almost none" },
+    note: "A seam in section. Its height is drawn far too big. The trowel stands across it as a straightedge: yellow is the gap under it, red once it passes 1/16 in. Dots in the air are dust.",
+    theory: ["Sanding only takes material away, and there isn't much to take. The tape sits just under the top coat and the sheet's paper is thinner still. So a high seam past the limit gets wider, and a low one gets filled.", "Grit has to match the compound. Lightweight and topping compounds are softer, so 120 grit that suits all-purpose leaves scratches in them. A wet sponge dissolves the surface: good for edges, no use on a ridge."],
+    eq: "h over 1/16 in. → widen<br>h under −1/16 in. → fill", sym: [["h", "height of the seam's center above the sheet; minus means a hollow"], ["grit", "a bigger number is finer"]],
+    lim: "The 1/16 in. limit and the 120 and 150 grit advice are Ferguson's. Calling 80 grit too coarse follows his warning about scratches; the exact cut-off is added, and so is the 1/64 in. limit for a sponge. Wear a snug dust mask rated for the dust, and goggles. Seal off other rooms first.",
+    two: "Black & Decker agrees on 120 grit for all-purpose and 150 for softer compounds, then hand-sands with 150 to 220 (p. 80). Its photo steps start the pole sander at 220-grit screen or 150 paper (p. 81). A vacuum sander cuts dust by nearly 95% (p. 80).",
+    steps: (i, o) => [`The seam is ${i.h === 0 ? "level" : `<b>${fr(Math.abs(i.h))} in.</b> ${i.h > 0 ? "high" : "low"}`}. The limit is 1/16 in.`, o.big ? `Past the limit, so sanding is out: <b>${T.p.sand.nx[o.state]}</b>.` : "Inside the limit, so it can be blended.", `Tool and grit: ${T.p.sand.tool[i.tool].toLowerCase()}${["pole", "vac"].includes(i.tool) ? `, ${i.grit} grit, on ${T.p.sand.mud[i.mud].toLowerCase()} compound` : ""}. <b>${T.p.sand.st[o.state][0].toUpperCase() + T.p.sand.st[o.state].slice(1)}</b>.`],
+    q: "You sand through to the tape in one spot. What now?", qo: ["Prime it, the paint will hide it", "Put a thin coat of compound over it and sand again when dry", "Sand the area around it down to match"], qa: 1,
+    qw: ["Mark it with a pencil as you go, because pen bleeds through paint, then fill it and come back.", "Bare tape shows through paint. A thin coat covers it. Sanding wider only exposes more."],
+    recap: "Sand small faults, widen high seams, fill low ones. Next: how far to take the finish.",
+  },
+  trowel: {
+    nav: "Hand textures", name: "Swirl, roller and trowel textures", ref: "Black & Decker, pp. 90–91; Ferguson, Ch. 8, p. 131",
+    story: "You want a ceiling with a swirl pattern. You spread compound ⅛ in. deep, then draw arcs in it with a brush. Too soon and the arcs slump. Too late and the brush tears the surface.",
+    ask: "How much compound does a ⅛ in. swirl coat need for 100 sq ft?", opts: ["About 1 gallon", "About 3 gallons", "About 8 gallons"], ans: 2,
+    why: "100 sq ft at ⅛ in. deep is just over a cubic foot, 7.8 gallons. A deep texture uses nearly as much compound as taping a small room.",
+    inp: { kind: ["Texture", ""], wait: ["Wait before you tool it", "w"], t: ["Coat thickness", "t"], area: ["Area", "S"] }, kind: { swirl: "Swirl", stipple: "Roller stipple", trowel: "Hand trowel" },
+    presets: ["Deep swirl", "Swirl too soon", "Swirl too late", "Roller stipple", "Hand trowel"],
+    out: { state: "The pattern", gal: "Compound", pails: "5-gallon pails" }, st: { ok: "holds", wet: "slumps, still too wet", stiff: "tears, already too stiff" },
+    note: "A ceiling stood on edge, with the bare strip at the right still to do. Pails show the compound for the whole area. Red marks are torn compound.",
+    theory: ["Fresh compound flows back into itself. As water leaves, its shine dulls and it gets stiff enough to hold a ridge. Ferguson puts that dull moment at about 10 minutes. After it, the skin drags and tears.", "How much you need is just area times thickness. Hand trowelling is different: there's no wait, because you shape it as you spread it, so work in small sections and overlap them by a few inches."],
+    eq: "gallons = S × t / 12 × 7.48", sym: [["S", "area, sq ft"], ["t", "average thickness, in."], ["7.48", "gallons in a cubic foot"]],
+    lim: "The thicknesses and the 10-minute dull stage are the books'. The limits either side of it, 7 and 15 minutes, are added, and heat or a fan will shorten them, so go by the shine and not the clock. The gallons are added arithmetic and leave out waste. Hand trowel coats run from bare to about ⅛ in., so set the average.",
+    two: "The books differ on the roller. Ferguson wants a short nap, ½ in. or less (p. 131). Black & Decker allows ¼ to 1 in. and says the nap sets how deep the stipple is (p. 90). Both flatten it with a wide knife for a softer look.",
+    twoT: "Where they differ",
+    steps: (i, o) => [`${i.area} sq ft × ${fr(i.t)} in. ÷ 12 = <b>${(i.area * i.t / 12).toFixed(2)} cu ft</b>.`, `× 7.48 = <b>${F1(o.gal)} gallons</b>, so buy ${o.pails} pail${o.pails > 1 ? "s" : ""}.`, i.kind === "trowel" ? `Spread and shape in one go. ${o.ok ? "" : `Left for ${i.wait} minutes, it has <b>stiffened</b>.`}` : `Tooled after ${i.wait} min: it <b>${T.p.trowel.st[o.state]}</b>.`],
+    q: "You swirl a ceiling in rows. How do you hide where one row starts and ends?", qo: ["Leave a gap and fill it later", "Overlap the ends of each row with the next", "Sand the joins"], qa: 1,
+    qw: ["Start at one end, work backward, and let each new row cover the starts and stops of the last.", "Overlap them. A gap or a sanded join would show as a line."],
+    recap: "Wait for the shine to dull, then work with a rhythm. Next: a coat of plaster over the whole wall.",
+  },
+  veneer: {
+    nav: "Veneer plaster", name: "Veneer plaster in a day", ref: "Black & Decker, veneer plaster pp. 92–97",
+    story: "A thin coat of real plaster covers the whole wall, over a special blue-faced sheet. It costs about 25% more than ordinary drywall. It goes on in one day, needs no sanding, and resists dents and popped nails.",
+    ask: "You have to stop halfway along a wall. How should you leave the edge?", opts: ["Feather it out thin, like joint compound", "Cut it clean and square with the trowel", "Leave it rough"], ans: 1,
+    why: "Plaster sets, it doesn't dry. A feathered edge would set paper-thin and show under the next coat. A square edge gives the new plaster something to butt against.",
+    inp: { sys: ["System", ""], base: ["Sheet underneath", ""], stop: ["Where you stop", ""], area: ["Wall area", "S"] }, sys: { one: "One coat", two: "Two coats" }, base: { blue: "Blueboard", gray: "Ordinary drywall" }, stop: { whole: "At the corner", cut: "Midway, edge cut square", feather: "Midway, edge feathered" },
+    presets: ["One coat, done right", "Two coats", "On ordinary drywall", "Edge feathered"],
+    out: { state: "Result", thick: "Plaster thickness", gal: "Mixed plaster", wait: "Wait between coats", time: "Working days", sand: "Sanding" }, st: { ok: "sound", base: "the plaster may not bond", seam: "the join shows" }, nowait: "none", hr: "about 2 hours after the base sets", day: "1, against 3 for drywall", nosand: "none",
+    note: "Layers peeled back from the left: studs, blueboard, mesh on the seam, then plaster. The plaster is drawn many times too thick. Red is a fault.",
+    theory: ["Blueboard has very absorbent paper. It pulls water from the wet plaster, and the two lock together. With two coats, you rake the first one while it's soft so the second has ridges to grip.", "Each coat goes on in short tight strokes and is smoothed straight away. Because it sets by chemical reaction, the clock runs whether you're ready or not. That's why you cover one whole surface at a time."],
+    eq: "one coat: 1/16 to 3/32 in.<br>two coats: 1/16 to ⅛ in. + 1/16 to 3/32 in.", sym: [["S", "area to cover, sq ft"], ["take up", "when the plaster firms enough for the next trowelling"]],
+    lim: "Thicknesses, times and the 25% are the book's. The gallons are added: area × thickness, no waste. The book tells you to use blueboard; that ordinary drywall may not bond is the added reason. Every maker has its own mix and method, and theirs win.",
+    steps: (i, o) => [`${o.two ? "Two coats" : "One coat"}: <b>${fr(o.lo)} to ${fr(o.hi)} in.</b> in all.`, `${i.area} sq ft × that ÷ 12 × 7.48 = <b>${F1(o.galLo)} to ${F1(o.galHi)} gallons</b> of mixed plaster.`, o.two ? "Rake the base coat, then give it about 2 hours after it sets." : "Scratch in, smooth, trowel as it firms, then a last pass with very little water.", "Stop before the plaster darkens and sets."],
+    two: "A veneer coat isn't a skim coat. A skim coat is joint compound over ordinary drywall, there to even out paint. Veneer is harder and is the wall surface itself.",
+    twoT: "Not to be confused with",
+    q: "The plaster on a wall is starting to darken. What do you do?", qo: ["Keep trowelling for a better shine", "Stop", "Spray plenty of water on it"], qa: 1,
+    qw: ["Darkening means it's setting. More trowelling now does harm.", "Finish the last pass before it darkens. After that, leave it alone."],
+    recap: "Right sheet, whole surfaces, and let the plaster set the pace. Next: a wall that will be papered.",
+  },
+  paper: {
+    nav: "Wallpaper", name: "Getting a wall ready for paper", ref: "Ferguson, Ch. 8, wall coverings p. 131",
+    story: "The wall is going to be papered, so someone suggests skipping the third coat, the sanding and the paint. The paper will cover it all, won't it?",
+    ask: "Which covering hides a rough wall worst?", opts: ["Thin and shiny", "Heavy fabric-backed", "They all hide it the same"], ans: 0,
+    why: "Thin glossy paper follows every ridge and the shine picks it out. Heavy coverings are more forgiving.",
+    inp: { cover: ["Covering", ""], coats: ["Coats on the seams", ""], sand: ["Sanded smooth", ""], prep: ["On the wall first", ""], stain: ["Water stain", ""] },
+    cover: { thin: "Thin and shiny", reg: "Regular wallpaper", heavy: "Heavy or fabric-backed" }, sand: { yes: "Yes", no: "No" }, prep: { bare: "Nothing", paint: "Flat paint only", size: "Flat paint, then primer-sizer" }, stain: { none: "None", sealed: "Sealed", open: "Not sealed" },
+    presets: ["Book: full prep", "Straight on bare drywall", "Two coats, thin paper", "Stain not sealed"],
+    out: { verdict: "Verdict", show: "Seams showing through", left: "Steps missed" }, good: "ready to paper", f: { bleed: "the stain will come through", coats: "seams need three coats", rough: "sand it smooth", bare: "paint, then size", size: "add primer-sizer" }, sh: ["no", "faintly", "clearly", "badly"],
+    note: "Four drops of paper, the last one still going up. Red shows seams telegraphing through or edges letting go. The brown patch is an old water stain.",
+    theory: ["Wallpaper paste is wet. On bare drywall the water soaks into the paper face, so the covering grips unevenly. A stain the water reaches can travel out through the new paper.", "So the wall gets the full finish, three coats and sanding, then flat latex wall paint. Once that's dry, a primer-sizer gives the paste an even surface to hold."],
+    eq: "3 coats → sand → seal stains → flat paint → primer-sizer → paper", sym: [["size", "a sealer that evens out how the wall takes paste"], ["prime coat", "Ferguson uses latex flat wall paint"]],
+    lim: "The order and materials are Ferguson's. How strongly the seams show is an added rough scale: one step for each missing coat or skipped sanding, one more for thin paper, one less for heavy. He says heavier coverings need a less perfect finish but gives no lighter recipe.",
+    steps: (i, o) => [`Seams: ${i.coats} coat${i.coats > 1 ? "s" : ""}${i.sand === "yes" ? ", sanded" : ", not sanded"}. They'll show <b>${T.p.paper.sh[o.show] === "no" ? "not at all" : T.p.paper.sh[o.show]}</b> under ${T.p.paper.cover[i.cover].toLowerCase()} paper.`, `Surface: ${T.p.paper.prep[i.prep].toLowerCase()}. ${i.prep === "size" ? "Ready for paste." : i.prep === "paint" ? "Paint alone isn't enough: <b>add primer-sizer</b>." : "Paste would soak into bare paper: <b>paint, then size</b>."}`, i.stain === "open" ? "The wet paste will carry the stain through. <b>Seal it first.</b>" : "Nothing to bleed through."],
+    two: "Black & Decker's finish-level guide points the same way: the more a wall's covering shows, the higher the level you finish to (pp. 62–63).",
+    q: "You find an old water stain on a wall you're about to paper. What comes first?", qo: ["Size the wall", "Seal the stain", "Hang the paper, it's thick enough"], qa: 1,
+    qw: ["Seal it with stain-killing paint. Wet paste would otherwise draw it out.", "Seal it before anything wet goes on. Paste is wet enough to bring the stain through."],
+    recap: "Paper hides color, not shape. Next: a ceiling somebody else textured.",
+  },
+  arch: {
+    nav: "Archways", name: "Lining an archway", ref: "Ferguson, Ch. 6, archways pp. 100–101; Black & Decker, archway bead p. 66",
+    story: "A 4 ft wide opening gets a half-round top. The underside needs a strip of drywall bent to the curve. You can buy flexible ¼ in. sheet, or take ordinary ½ in. and cut the back paper every inch so it opens as it bends.",
+    ask: "You make the same opening half as high. What happens to the radius of the curve?", opts: ["It gets smaller", "It gets bigger", "It stays the same"], ans: 1,
+    why: "A shallower arch is a piece of a larger circle. The bend is gentler, so the sheet has an easier time.",
+    inp: { w: ["Opening width", "w"], rise: ["Arch shape", ""], kind: ["Strip", ""] }, kind: { flex: "¼ in. flexible, 2 layers", half: "½ in. ordinary, scored" }, shapes: { 1: "Half circle", 0.5: "Half as high", 0.3: "Shallow" },
+    presets: ["Half circle, flexible", "Half circle, scored", "Shallow arch", "Narrow opening"],
+    out: { state: "Will it bend?", R: "Radius", arc: "Strip length along the curve", cuts: "Cuts across the back", open: "Each cut opens", bead: "Flexible bead to cut", staples: "Staples in the bead" },
+    st: { dry: "yes, dry", wet: "yes, if dampened", tight: "too tight for this sheet", score: "yes, at the cuts" }, none: "none",
+    note: "The strip stands in front on its edge, about half size, so you can see it bend. Blue is the flexible corner bead round the arch, red if the sheet won't make the curve.",
+    theory: ["Three points fix a circle: the two springing points and the top. From the width and the height you get the radius, and the radius decides whether the sheet bends or breaks.", "Scoring sidesteps the limit. The front paper stays whole and takes the curve, while the gypsum breaks into 1 in. blocks that hinge on it. Tighter curve, wider gaps, so cut closer together."],
+    eq: "R = (w²/4 + h²) / 2h<br>strip = 2R · arcsin( w / 2R )", sym: [["w", "width of the opening"], ["h", "height of the arch above where it starts to curve"], ["R", "radius"]],
+    lim: "The methods, the 1 in. cuts and the bead are the books'. The opening sizes and the geometry are added. The bending limits, 32 in. dry and 20 in. dampened, are Ferguson's for the inside of a curved wall (p. 98), used here for an arch. He starts at the center and works out.",
+    two: "Black & Decker prefers a ready-made foam arch insert, glued and screwed into a square opening (pp. 134–135). For site-built arches it cuts flexible bead 3 in. longer than the curve, sprays both with adhesive and staples every 2 in. (p. 66). No flexible bead? Snip one flange of vinyl bead every inch; Ferguson does the same with metal (p. 100).",
+    steps: (i, o) => [`Height of the arch: <b>${F1(o.h)} in.</b> over a ${i.w} in. opening.`, `R = (${F1(i.w * i.w / 4)} + ${F1(o.h * o.h)}) ÷ ${F1(2 * o.h)} = <b>${F1(o.R)} in.</b>`, o.state === "score" ? `½ in. sheet scored every inch: ${o.cuts} cuts, each opening ½ ÷ ${F1(o.R)} = <b>${o.open.toFixed(3)} in.</b>` : `Flexible sheet goes to 32 in. dry and 20 in. damp: <b>${T.p.arch.st[o.state]}</b>.`, `Strip: <b>${F1(o.arc)} in.</b> Bead: two pieces of ${F1(o.arc)} + 3 = ${F1(o.arc + 3)} in.`],
+    q: "Your ½ in. strip is scored every inch and still cracks across the face. What do you try?", qo: ["Score it closer together", "Use fewer cuts", "Fasten both ends first"], qa: 0,
+    qw: ["Smaller blocks each turn through less angle, so the face paper isn't kinked.", "Closer cuts share the bend between more hinges. Start fastening from the center, not the ends."],
+    recap: "Width and height give the radius, and the radius picks the method. Next: a dome.",
+  },
+  dome: {
+    nav: "Domes", name: "Cutting in a ready-made dome", ref: "Black & Decker, preformed domes pp. 136–139",
+    story: "A one-piece foam dome drops into a ceiling with its flange glued and screwed underneath. The hole is the easy part. The ceiling joists run right through where it wants to go.",
+    ask: "A 36 in. dome is centered on a joist, with joists every 16 in. You move it so the center falls between two joists. How many get cut?", opts: ["3 instead of 2", "2 instead of 3", "Always the same"], ans: 1,
+    why: "Centered on a joist, the hole takes that one and one on each side. Centered in the gap, it takes only the two beside it.",
+    inp: { D: ["Dome, edge to edge", "D"], f: ["Flange width", "f"], s: ["Joist spacing", "s"], pos: ["Center of the dome", ""] }, pos: { on: "On a joist", mid: "Between joists" },
+    presets: ["Centered on a joist", "Between joists", "Large dome", "Small dome"],
+    out: { cut: "Joists cut", state: "Before you cut", hole: "Hole in the ceiling", lap: "Flange left to hide the edge" }, st: { cut: "an engineer's framing plan, and a permit in most places", fits: "clears the joists; still check for wires and pipes" },
+    note: "Seen from the attic. Yellow is new framing carrying the cut joists. Its size is only a sketch: the engineer decides what goes there. The box on top holds a light.",
+    theory: ["A ceiling joist may be doing more than holding up drywall. Under a roof it can be tying the walls together against the push of the rafters. Lower in the house it may carry a floor. Cut one and that load has to go somewhere else.", "The hole itself is the dome's outline less a bit under two flange widths. Trace the dome on cardboard, scribe the smaller circle, and use it as a template so the flange covers the cut edge."],
+    eq: "hole = D − 2 × (f − ¼ in.)", sym: [["D", "outside of the flange"], ["f", "flange width"], ["s", "joist spacing, center to center"]],
+    lim: "Never cut a joist or truss on the strength of this figure. The book says to have a qualified structural engineer draw the change first. The steps are the book's. The dome sizes, the joist count and the ¼ in. allowance are added; the book says “slightly less” than the flange.",
+    steps: (i, o) => [`Hole: ${i.D} − 2 × (${i.f} − ¼) = <b>${F1(o.hole)} in.</b> across.`, `Joists sit every ${i.s} in., ${i.pos === "on" ? "one of them under the center" : `the nearest ${i.s / 2} in. from the center`}.`, o.cut ? `The hole reaches ${F1(o.hole / 2)} in. each way, so it meets <b>${o.cut} joist${o.cut > 1 ? "s" : ""}</b>. Stop and get a framing plan.` : `The hole reaches only ${F1(o.hole / 2)} in. each way, so it fits <b>between joists</b>.`],
+    two: "The book mentions another way: build a slightly lower false ceiling and set the dome into that, so the joists stay whole (p. 137).",
+    twoT: "Without cutting joists",
+    q: "Why scribe the template circle smaller than the dome?", qo: ["To save insulation", "So the flange overlaps the cut edge and can be screwed", "So the dome can turn"], qa: 1,
+    qw: ["The flange needs ceiling behind it, both to hide the cut and to screw into the blocking.", "Cut to the full outline and the dome would fall through. The flange has to land on ceiling."],
+    recap: "The drywall is simple; the framing isn't. Next: a box built down from the ceiling.",
+  },
+  soffit: {
+    nav: "Soffits", name: "Boxing in a soffit", ref: "Black & Decker, framed soffits pp. 118–119",
+    story: "There's a gap between the wall cabinets and the ceiling. You build a light frame down from the joists, cover it with drywall, and the kitchen looks finished. Then the owner asks for can lights in it.",
+    ask: "The cabinets are 12 in. deep. How deep should the soffit be to take can lights?", opts: ["14 in.", "16 in.", "At least 20 in."], ans: 2,
+    why: "The book wants the soffit at least 8 in. past the cabinets for can lights, so the light clears the cabinet fronts.",
+    inp: { cab: ["Cabinet depth", "c"], ext: ["Past the cabinets", "e"], drop: ["Down from the ceiling", "h"], L: ["Length", "ℓ"], light: ["Lights", ""], dir: ["Joists run", ""] }, light: { none: "None", cans: "Can lights" }, dir: { perp: "Across the soffit", par: "Along the soffit" },
+    presets: ["Small reveal", "Can lights, too shallow", "Can lights, 8 in. out", "Joists the wrong way"],
+    out: { state: "Lights", w: "Soffit depth, finished", frame: "Frame depth", bars: "Crossmembers", block: "Blocking under the joists", area: "⅝ in. drywall", bead: "Corner bead" }, st: { ok: "fine", light: "too close to the cabinets" }, noblock: "none, screw straight up", pieces: (v) => "2×4s, " + n1(v) + " in. long",
+    note: "The left half shows the frame and the right half is covered. Blue is the edge that gets corner bead. Yellow pieces are blocking, needed when the joists run along the soffit.",
+    theory: ["The frame is a ladder of 2×2s hung from the ceiling, plus a cleat on the wall at the same level. Short crossmembers join them every 16 in. and give the bottom sheet something to hold.", "Which way the joists run matters. If they cross the soffit you can screw the ladder to each one. If they run along it, the ladder may miss them all, so 2×4 blocks go up first."],
+    eq: "depth = c + e<br>frame depth = depth − ⅝ in.", sym: [["c", "cabinet depth"], ["e", "how far the soffit sticks out past them"], ["h", "drop from the ceiling"], ["⅝", "thickness of the front sheet"]],
+    lim: "The frame, the 16 in. spacing, the 8 in. rule and ⅝ in. sheet are the book's. The sizes and quantities are added, for a soffit that runs wall to wall. Local code sets the drywall thickness. Have an electrician or inspector check the lights before you close it up.",
+    two: "The lower edge takes a lot of knocks. Black & Decker nails metal bead every 9 in. on alternate sides (p. 64). Ferguson fastens every 8 to 10 in., opposite each other, and 1 in. from the ends (p. 59).",
+    steps: (i, o) => [`Depth: ${i.cab} + ${i.ext} = <b>${o.w} in.</b> Build the frame ⅝ in. less: <b>${fr(o.frame, 8)} in.</b>`, `Crossmembers: ${i.L * 12} ÷ 16, rounded up, plus one = <b>${o.bars}</b>.`, i.dir === "par" ? `Blocking: ${o.w} − 1½ = <b>${F1(o.block)} in.</b> 2×4s, screwed up into the joists.` : "The joists cross the soffit, so screw the ladder to each one.", `Drywall: ${i.L} ft × (${o.w} + ${i.drop}) in. = <b>${F1(o.area)} sq ft</b>.`],
+    q: "Which sheet goes on first?", qo: ["The side", "The bottom", "It doesn't matter"], qa: 1,
+    qw: ["Bottom first, then the sides cover its edge and the bead covers the corner.", "The book hangs the bottom, then the sides."],
+    recap: "Frame it level, allow for the drywall, and settle the lights before you close it. Next: keeping sound out.",
+  },
+  cement: {
+    nav: "Cement board", name: "Behind the tile in a shower", ref: "Black & Decker, cementboard pp. 58–59; Ferguson, Ch. 1 p. 10 and Ch. 6 pp. 108–109",
+    story: "A tub surround is going to be tiled. Water will get behind the tile sooner or later. Cement board won't rot, but water passes straight through it, so what's behind it matters just as much.",
+    ask: "You put up cement board and leave out the plastic behind it. What gets wet?", opts: ["Nothing, cement board is waterproof", "The studs", "Only the grout"], ans: 1,
+    why: "Cement board survives water but doesn't stop it. Without plastic or building paper, water reaches the framing.",
+    inp: { board: ["Board", ""], barrier: ["Plastic or building paper", ""], where: ["Where", ""], s: ["Stud spacing", "s"], sp: ["Screw spacing", ""], gap: ["Gap above the tub", ""] },
+    board: { cement: "Cement board", fiber: "Fiber-cement board", dens: "Coated gypsum backer", green: "Green moisture-resistant drywall" }, barrier: { yes: "Fitted", no: "None" }, where: { wall: "Wall", ceil: "Ceiling" },
+    presets: ["Book: done right", "No barrier", "Green drywall", "Studs at 24 in.", "Sitting on the tub"],
+    out: { verdict: "Verdict", wets: "Water reaches the studs", max: "Widest screw spacing", screws: "Screws in a 3 × 5 ft board" }, good: "sound", f: { green: "drywall breaks down when wet", span: "framing must be 16 in.", bare: "water gets to the studs", screws: "too few screws", gap: "leave ¼ in. above the tub" }, yes: "yes", no: "no",
+    note: "The layers are pulled apart: studs, plastic, board, tile. Blue dots are water. The gap above the tub is drawn too big. Green board is tinted green.",
+    theory: ["Tile and grout aren't a waterproof skin. Each layer behind them has one job. The board has to stay sound when it's wet. The plastic or building paper keeps the water off the wood. The gap at the bottom stops the board sitting in water.", "Coated gypsum backer has its waterproof layer on its face, so it needs no plastic. It does need sealant at every joint and hole that isn't taped."],
+    eq: "walls: a screw every 8 in.<br>ceilings: every 6 in.", sym: [["⅛ in.", "gap between boards at upright joints and corners"], ["¼ in.", "gap above the tub or shower base"], ["½ in.", "nearest a screw goes to the board's edge"]],
+    lim: "The rules are the books'. The screw count is added, for a 3 × 5 ft board on its side. Use cement-board screws or galvanized roofing nails; ordinary drywall screws rust. Green drywall is treated here as wrong for a tub surround, which is how Black & Decker describes drywall behind wet tile. Current codes are stricter than either book about wet areas, so check yours.",
+    steps: (i, o) => [i.board === "green" ? "Water that gets behind the tile <b>breaks the core down</b>." : i.board === "dens" ? "The board's coated face is its own barrier." : i.barrier === "yes" ? "Water passes the board and <b>stops at the barrier</b>." : "Water passes the board and <b>reaches the studs</b>.", `Studs at ${i.s} in.: ${i.s > 16 ? "<b>too wide</b>, 16 in. is the limit" : "fine"}.`, `Screws every ${i.sp} in.; the limit on a ${i.where === "wall" ? "wall" : "ceiling"} is ${o.max}. ${o.rows} rows × ${o.studs} studs = <b>${o.screws}</b>.`, i.where === "wall" ? `Gap above the tub: ${i.gap ? fr(i.gap) + " in." : "none"}; it needs ¼ in.` : "No tub edge to clear on a ceiling."],
+    two: "Ferguson cuts cement board like drywall, score and snap, and warns it blunts a blade fast (p. 108). He adds adhesive on the studs for stiffness. The rough side takes mortar and the smooth side takes mastic (p. 10).",
+    q: "What do you tape cement-board joints with?", qo: ["Paper tape and joint compound", "Alkali-resistant mesh and thin-set mortar", "Nothing, tile covers them"], qa: 1,
+    qw: ["Joint compound softens in water. Thin-set doesn't, and the mesh has to survive the cement.", "Joint compound would soften when wet. Use cement-board mesh bedded in thin-set."],
+    recap: "Board that survives water, and something behind it that stops water. Next: the garage.",
+  },
+  garage: {
+    nav: "Garages", name: "Which garage walls need drywall?", ref: "Black & Decker, garage drywall pp. 116–117; Ferguson, Ch. 1 p. 15 and Ch. 3 p. 57",
+    story: "An attached garage shares a wall with the house. That wall has to slow a fire down. The other walls can stay bare studs. Ferguson's garage has 10 ft walls, which changes how he hangs them too.",
+    ask: "The walls are 10 ft high and 22 ft long. Why stand the sheets upright?", opts: ["Fewer feet of seam in total", "No butted seams", "It uses fewer screws"], ans: 1,
+    why: "Upright 10 ft sheets reach top to bottom, so every seam is a tapered one. Laid flat, 22 ft needs a butted seam in each row.",
+    inp: { type: ["Garage", ""], g: ["Distance from the house", "g"], above: ["Room above", ""], H: ["Wall height", "H"], L: ["Length of that wall", "L"] }, type: { att: "Attached", det: "Detached" }, above: { no: "No", yes: "Yes" },
+    presets: ["Book: attached, 10 ft walls", "Room above", "Detached, 3 ft away", "Detached, 8 ft away"],
+    out: { need: "Wall facing the house", ceil: "Ceiling", up: "Hang the sheets", sheets: "Sheets on that wall", seams: "Tapered seam to tape", butts: "Butted seams" }, nd: ["drywall not required", "drywall, seams taped"], cl: ["not required", "⅝ in. Type X, seams taped"], uw: ["flat", "upright"],
+    note: "Yellow surfaces have to be covered. Red lines are butted seams. The near walls are cut down so you can see in, and the ceiling is lifted off.",
+    theory: ["Gypsum holds water in its crystals. In a fire that water has to boil off before the far side heats up, and that buys time. An open seam lets the fire past, so on these walls the tape isn't cosmetic. The screw heads can stay bare.", "Over 9 ft, flat sheets need a third row and the wall is too long for one sheet, so you get butted seams. Standing them up gives more feet of seam but every one is tapered."],
+    eq: "attached, or within 3 ft → cover the wall<br>room above → ⅝ in. Type X ceiling", sym: [["g", "distance between garage and house, ft"], ["Type X", "fire-rated drywall, with glass fiber in the core"], ["H", "over 9 ft, Ferguson hangs upright"]],
+    lim: "This is what the books say, not your local code. Fire separation rules vary and have changed since 2009, so ask the building department before you choose sheets. The wall length is added. If a room sits above, the book also wants ½ in. drywall on the garage walls.",
+    two: "They differ on the shared wall. Black & Decker gives ½ in. as the usual minimum, sometimes Type X or two layers (p. 116). Ferguson uses ⅝ in. fire-resistant sheet on every wall next to the house, and on the ceiling when joists are at 24 in. (p. 15). The thicker one is the safer choice.",
+    twoT: "Where they differ",
+    steps: (i, o) => [i.type === "att" ? "Attached, so the shared wall <b>must be covered</b>." : `Detached, ${i.g} ft away: ${o.need ? "within 3 ft, so the near wall <b>must be covered</b>" : "farther than 3 ft, so the book <b>doesn't require it</b>"}.`, `${i.H} ft walls: hang <b>${T.p.garage.uw[+o.up]}</b>.`, o.up ? `${i.L} ÷ 4, rounded up = ${o.sheets} sheets, with ${o.sheets - 1} tapered seams of ${i.H} ft. Laid flat you'd have ${o.flatButts} butted seam${o.flatButts === 1 ? "" : "s"}.` : `${o.rows} rows, with ${o.rows - 1} seam${o.rows === 2 ? "" : "s"} of ${i.L} ft and <b>${o.butts} butted</b>.`],
+    q: "On the wall that has to resist fire, what can you skip?", qo: ["Taping the seams", "Covering the screw heads", "Filling gaps round boxes"], qa: 1,
+    qw: ["Covering screw heads is only for looks. Seams and gaps have to be closed.", "Seams and gaps let fire through. Screw heads don't, so covering them is optional."],
+    recap: "Cover the wall that faces the house and tape every seam. Next: down to the basement.",
+  },
+  basement: {
+    nav: "Basements", name: "Drywall on a basement wall", ref: "Black & Decker, basement prep pp. 120–123",
+    story: "A block foundation wall is to be covered with drywall. Water vapor moves through masonry all year. If the new wall traps it, the back of the drywall stays damp and grows mold where nobody sees it.",
+    ask: "Which of these does the book tell you to add behind basement drywall?", opts: ["Fiberglass batts", "A plastic vapor barrier", "Neither"], ans: 2,
+    why: "Batts soak up moisture and a barrier traps it. If the wall is dry, the book uses rigid foam sealed to the masonry.",
+    inp: { wet: ["The wall is", ""], sys: ["Framing", ""], ins: ["Insulation", ""], gap: ["Air gap", "a"], vb: ["Vapor barrier", ""] }, wet: { no: "Dry", yes: "Damp" }, sys: { stud: "Stud wall", furr: "2×2 strips on the block" }, ins: { none: "None", foam: "Rigid foam, 2 in.", batt: "Fiberglass batts" }, vb: { no: "None", yes: "Fitted" },
+    presets: ["Foam and a stud wall", "2×2 strips", "Damp wall", "Fiberglass batts", "Vapor barrier"],
+    out: { state: "Verdict", depth: "Room lost at each wall", lost: "Floor lost in a 20 × 30 ft basement" }, st: { ok: "sound on a dry wall", damp: "fix the water first", batt: "batts hold moisture", vapor: "the barrier traps moisture", furr: "no insulation with strips", touch: "leave ½ in. so the wood stays off the block" },
+    note: "A slice through the wall, with the room on the right. Foam is tinted blue. Red is something that shouldn't be there. The yellow tape on the floor measures the depth, in inches.",
+    theory: ["Moisture that comes through the block has to be able to dry. The foam method keeps room air off the cold masonry with a sealed layer that isn't harmed by damp, and the studs stand clear of it.", "Strips fastened to the block are thinner but only work when the wall is dry all year. Added insulation or plastic there would hold water against the wood."],
+    eq: "depth = foam + gap + 3½ + ½ in.<br>strips: 1½ + ½ in.", sym: [["a", "air gap between the studs and what's behind them"], ["3½, 1½", "real depth of a 2×4 and a 2×2"], ["½", "the drywall"]],
+    lim: "The rules are the book's. The room size and depths are added sums. The book would rather insulate the outside of the foundation. Damp means stains, peeling paint, white powder or a musty smell; cure that before you cover anything. Foam has fire rules of its own, so check code.",
+    two: "The bottom plate sits on concrete, so the book uses pressure-treated lumber for it, glued and nailed (p. 122). With no foam, it builds the stud wall ½ in. clear of the block (p. 123).",
+    twoT: "More from the book",
+    steps: (i, o) => [i.wet === "yes" ? "The wall is damp. <b>Stop: find and fix the water.</b>" : "The wall is dry, so you can go on.", i.sys === "stud" ? `Depth: ${i.ins === "foam" ? "2 foam + " : ""}${F1(i.gap)} gap + 3½ stud + ½ sheet = <b>${F1(o.depth)} in.</b>` : "Depth: 1½ strip + ½ sheet = <b>2 in.</b>", `All round a 20 × 30 ft room, that takes <b>${F1(o.lost)} sq ft</b> of floor.`, o.ok ? "Nothing in the wall traps water." : `Change this: <b>${T.p.basement.st[o.state]}</b>.`],
+    q: "The foam sheets meet the floor with a small gap. What do you do with it?", qo: ["Caulk it", "Leave it", "Stuff it with fiberglass"], qa: 1,
+    qw: ["Tape the joints between sheets, but leave the gap at the floor open.", "The book seals between the sheets with tape and tells you not to caulk at the floor."],
+    recap: "Dry wall first, nothing that holds water, nothing that traps it. That's the special jobs done. Next: fixing things.",
+  },
+  pop: {
+    nav: "Popped screws", name: "Why screws pop", ref: "Ferguson, Ch. 7, pp. 110–111 and Ch. 4 p. 85; Black & Decker p. 142",
+    story: "A year after the job, small bumps appear in rows on the walls. The studs have dried out and shrunk. The screws haven't. Lean on the sheet and the head pushes through the paint.",
+    ask: "Two walls, same studs, same drying. One was hung with 1¼ in. screws and one with 2 in. Which pops more?", opts: ["The 1¼ in. screws", "The 2 in. screws", "Both the same"], ans: 1,
+    why: "Only the wood between the screw's tip and the sheet matters. A longer screw is anchored deeper, so more shrinking wood lies in front of it.",
+    inp: { len: ["Screw length", "ℓ"], t: ["Sheet", "t"], shr: ["Stud shrinks by", "s"], now: ["Now", ""] }, now: { rest: "Leave it", push: "Lean on the wall", fixed: "Repaired" },
+    presets: ["1¼ in. screw, dried stud", "2 in. screw", "Lean on it", "Repaired", "Dry lumber"],
+    out: { state: "What you see", gap: "Gap behind the sheet", pen: "Screw in the stud" }, st: { tight: "sheet tight, nothing to see", loose: "sheet loose, a pop waiting to happen", popped: "head pushes out through the compound", fixed: "sheet tight again" },
+    note: "A slice through sheet and stud. The gap is drawn five times too big. The dashed blue line is where the stud's face used to be. The blue screw is the new one.",
+    theory: ["Wood shrinks across the grain as it dries. The threads hold the screw at depth, so the stud's face moves back while the head stays where it was. That leaves the sheet hanging off the framing by a hair.", "Refilling the bump does nothing, because the sheet is still loose. Push the sheet tight, hold it there with a new screw beside the old one, then reset or remove the old one and finish both."],
+    eq: "gap = (ℓ − t) × s", sym: [["ℓ − t", "depth of screw in the wood"], ["s", "shrinkage of the stud across its face"]],
+    lim: "The causes and the repair are the books'. The shrinkage formula is added and simplified: it treats the tip as the anchor. For scale, framing lumber that goes in wet can shrink a few percent across the grain as it dries, which is also an added figure.",
+    two: "Ferguson puts the new screw about 1½ in. from the old (p. 110), Black & Decker 2 in. (p. 142). Both finish with three coats. If the paper is torn, cover it with a bit of mesh tape first.",
+    twoT: "Where they differ",
+    steps: (i, o) => [`Screw in the wood: ${fr(i.len)} − ${fr(i.t)} = <b>${fr(o.pen)} in.</b>`, `Shrinkage of ${i.shr}%: ${o.pen.toFixed(3)} × ${(i.shr / 100).toFixed(3)} = <b>${o.gap.toFixed(3)} in.</b> of gap.`, i.now === "fixed" ? "New screw 1½ in. away while you press the sheet home, old one reset, then three thin coats." : i.now === "push" && o.gap ? "Press the sheet and the gap closes. The head stays put, so it <b>breaks through</b>." : o.gap ? "The compound still hides it. A knock or a pole sander will bring it out." : "No shrinkage, no gap."],
+    q: "You press beside a sunken screw head and the sheet doesn't move. What does it need?", qo: ["A new screw", "Just another coat or two of compound", "A new sheet"], qa: 1,
+    qw: ["It's tight, so the dip is only short of compound. If it had moved, you'd add a screw.", "Movement is the test. If the sheet is firm, fill the dip and sand it."],
+    recap: "Press first: if it moves, screw it before you fill it. Next: holes.",
+  },
+  patch: {
+    nav: "Holes", name: "Patching a hole", ref: "Ferguson, Ch. 7, pp. 112–118; Black & Decker pp. 144–146",
+    story: "A doorknob has punched the wall. Down the hall there's an old picture hook, a cut-out where an outlet used to be, and a doorway being closed up. All four get compound and sanding. What changes is what holds the patch.",
+    ask: "An 8 in. hole gets backing strips. How long should Ferguson's strips be?", opts: ["8 in.", "14 in.", "24 in."], ans: 1,
+    why: "About 6 in. longer than the hole, so 3 in. at each end can be screwed to sound drywall.",
+    inp: { d: ["Hole across", "d"], s: ["Stud spacing", "s"], how: ["Repair", ""] }, how: { fill: "Compound only", mesh: "Mesh tape and compound", bevel: "Beveled patch, glued in", strips: "Patch on backing strips", frame: "Cut back and add framing" },
+    presets: ["Doorknob hole, mesh", "Picture hook", "8 in. hole, strips", "8 in. hole, mesh only", "Closed-up doorway"],
+    out: { state: "Verdict", strip: "Backing strip length", piece: "Patch across", coats: "Coats of compound" }, st: { ok: "right for this hole", weak: "won't hold", over: "works, but more than it needs" }, none: "none", wh: ["compound only", "mesh tape", "a backed or beveled patch", "new framing"],
+    note: "Studs show through the hole. The patch hangs in front with dashed lines to where it goes. Holes over about 45 in. are drawn at that size. A blue ring marks a very small one.",
+    theory: ["Compound is strong when it's thin and backed. Across an open hole it has nothing to hold it, so it sags and cracks. Tape can bridge a few inches. Past that you need a solid piece of drywall, and something behind it to screw to.", "Once the hole is as wide as the space between studs, strips screwed to drywall aren't enough. Cut back to the middle of the framing on each side and add lumber."],
+    eq: "strip = d + 6 in.<br>patch = d − ⅛ in. on strips, d − ¼ in. in framing", sym: [["d", "size of the opening after you square it up"], ["s", "stud spacing; the clear space is 1½ in. less"]],
+    lim: "The repairs are the books'. The cut-offs of ½ in. and 5 in. are added, because the books say “small” and “doorknob” rather than a size. Before you cut into any wall, check for wires and pipes. Turn the power off before you work round a box. Never bury live wires behind a patch: they need a covered box.",
+    two: "Black & Decker's other quick fixes: a stick-on metal and mesh patch, metal repair clips, or a patch cut a couple of inches big with its face paper left on as a built-in flange (pp. 144–145).",
+    steps: (i, o) => [`A ${fr(i.d, 4)} in. hole needs <b>${T.p.patch.wh[o.need]}</b>.`, i.how === "strips" ? `Strips: ${fr(i.d, 4)} + 6 = <b>${fr(o.strip, 4)} in.</b> Patch: ⅛ in. smaller, ${fr(o.piece, 8)} in.` : i.how === "frame" ? `Leave ⅛ in. all round: patch is <b>${fr(o.piece, 4)} in.</b> across.` : i.how === "bevel" ? "Bevel the hole outward and the patch to match, butter the edges, press it in flush." : i.how === "mesh" ? "Cross the mesh over the hole and press compound through it." : "Dent the edges in slightly, then fill.", i.how === "frame" ? "Every edge is a butted seam: paper tape, setting compound, and usually <b>4 coats</b>." : `Then <b>${o.coats} coats</b>${i.how === "fill" ? ", sometimes 2" : ""}, each wider and thinner.`],
+    q: "You close up a doorway with one sheet. Why is it harder to hide than an ordinary seam?", qo: ["All four edges are butted, not tapered", "The sheet is thicker", "It has no studs"], qa: 0,
+    qw: ["No taper means the tape sits proud on every side, so it takes wider coats and usually four of them.", "It's the edges. A cut sheet has no taper to sink the tape into."],
+    recap: "Match the backing to the hole. Next: water.",
+  },
+  leak: {
+    nav: "Water damage", name: "After a leak", ref: "Ferguson, Ch. 7, pp. 118–119; Black & Decker pp. 152–153",
+    story: "A pipe has leaked onto a ceiling. There's a brown stain, loose tape and a slight sag. The temptation is to paint over it this afternoon. Order matters here more than anywhere else in the book.",
+    ask: "The leak is fixed and the ceiling is dry. You roll latex paint straight over the stain. What happens?", opts: ["The stain is gone", "The stain comes back through", "The paint peels"], ans: 1,
+    why: "Water paint wakes the stain up and carries it to the surface. Both books seal it with an oil-based stain blocker first; shellac works too.",
+    inp: { leak: ["The leak", ""], dry: ["Drywall dried out", ""], shape: ["The sheet", ""], mold: ["Mold", "m"], seal: ["Stain sealer", ""] }, leak: { on: "Still dripping", off: "Fixed" }, dry: { no: "Not yet", yes: "Yes" }, shape: { flat: "Flat", bow: "Badly bowed" }, seal: { none: "None", latex: "Latex", oil: "Oil or shellac" },
+    presets: ["Done in order", "Still leaking", "Painted too soon", "Too much mold", "Bowed sheet"],
+    out: { state: "Where you are", next: "Do this next", mold: "Mold area" }, st: { ok: "ready to patch and paint", leak: "not ready", mold: "stop", wet: "not ready", bow: "the sheet can't be saved", bleed: "the stain will come back" },
+    nx: { ok: "tape, three coats, prime, paint", leak: "fix the roof or the pipe", mold: "call a mold specialist", wet: "prop it, open it up, run fans", bow: "cut it out and patch like a large hole", bleed: "roll on an oil or shellac sealer" }, md: (v) => v ? v + " sq ft" + (v > 9 ? ", over a square yard" : "") : "none",
+    note: "Seen from the attic, with insulation pulled out of the wet bay. The stain and mold are really on both faces; they're drawn on top so you can see them. A T-brace props the ceiling until it's dry.",
+    theory: ["Water runs along the top of a ceiling until it finds a seam, then comes through there. That ruins the edges of two sheets at once. If the core dries flat it gets its strength back. If it dries bowed, it stays bowed.", "So work from the cause outward: stop the water, prop the sheet before it sags, dry it, then decide what stays. Stain sealer goes on before the compound and the paint."],
+    eq: "leak → mold → dry → sound? → seal → finish", sym: [["m", "area of mold you can see"], ["9 sq ft", "one square yard, the most the book would clean yourself"]],
+    lim: "The order and materials are the books'. Water and electricity: switch off the circuit if water is near a light or a wire. A ceiling holding water can come down, so keep out from under it. Clean small patches of mold in goggles, rubber gloves and a mask. Never mix bleach with ammonia or other cleaners. The power, falling-ceiling and mixing warnings are added.",
+    two: "Ferguson washes mildew off with about one part bleach to two parts water (p. 119). Black & Decker uses baking soda or a little diluted bleach (p. 152), and drives new screws 2 in. from the old ones. Where damage is wide, it covers the ceiling with new ⅜ in. sheet (p. 153).",
+    steps: (i, o) => ["leak", "mold", "wet", "bow", "bleed", "ok"].slice(0, o.step).map((k, n, a) => { const last = n === a.length - 1; return last ? `<b>${T.p.leak.st[k][0].toUpperCase() + T.p.leak.st[k].slice(1)}: ${T.p.leak.nx[k]}.</b>` : { leak: "The leak is fixed.", mold: `Mold is ${T.p.leak.md(i.mold)}, inside the limit.${i.mold ? " Clean it before you go on." : ""}`, wet: "The drywall has dried out.", bow: "The sheet is flat enough to keep.", bleed: "The stain is sealed." }[k]; }),
+    q: "Why go up and pull out the wet insulation?", qo: ["It can't be dried", "It keeps the drywall wet and adds weight", "It stains the joists"], qa: 1,
+    qw: ["Take it out and the drywall dries faster from above. You can dry the insulation and see if it's fit to reuse.", "Wet insulation sits on the sheet like a sponge. Take it out so the ceiling can dry."],
+    recap: "Stop the water, dry it, seal the stain, then patch.",
+  },
+});
+/* recaps that point to a new neighbour */
+const next = (id, text) => { T.p[id].recap = T.p[id].recap.replace(/Next: [^.]*\.$/, "Next: " + text + "."); };
+next("screws", "corners that move"); next("coats", "a corner too wide to tape sharp"); next("knock", "textures you make by hand"); next("curve", "a curve over your head");
+T.p.sound.recap = "Seal first. Then add mass, insulation or a split frame. Next: walls that get wet.";
+
+T.own = "Start"; T.ownSetup = "Show the starting setup"; T.resetOwn = "Reset";
+T.lede = "Twenty-nine problems built from two drywall books. Change a wall, a screw or a coat of paint and see what it does to the rest of the job.";
+T.tabs = { hang: "Hanging", tape: "Taping and sanding", paint: "Paint and texture", jobs: "Special jobs", fix: "Repairs", books: "Books used" };
+T.tabNext = "Next part"; T.toBooks = "Full citations"; T.copy = "Copy"; T.copied = "Copied"; T.copyFail = "Select the text to copy it";
+T.safety.splice(-1, 0, "Never cut a joist or a truss without a framing plan from a structural engineer (Black & Decker p. 136).", "Before you cut into a wall or ceiling, check for wires and pipes. Never bury live wires behind a patch (Ferguson p. 115). Checking first is added.", "Mold over more than a square yard is a job for a specialist (Black & Decker p. 152).");
+T.books = {
+  title: "Books used in this lesson",
+  intro: "Every rule and number comes from these two books unless the lesson says it's added. Where a problem's starting sizes are added, the results column reads “Start” instead of “Book”. Explanations are in our own words, and each problem gives its page numbers under the title.",
+  list: [
+    { id: "ferg", short: "Ferguson", name: "Drywall: Professional Techniques for Walls & Ceilings",
+      cite: { Chicago: "Ferguson, Myron R. <i>Drywall: Professional Techniques for Walls &amp; Ceilings</i>. Newtown, CT: Taunton Press, 1996.", APA: "Ferguson, M. R. (1996). <i>Drywall: Professional techniques for walls &amp; ceilings</i>. Taunton Press.", MLA: "Ferguson, Myron R. <i>Drywall: Professional Techniques for Walls &amp; Ceilings</i>. Taunton Press, 1996." },
+      facts: [["Author", "Myron R. Ferguson, drywall contractor"], ["Edition used", "First printing, 1996, paperback"], ["ISBN", "1-56158-133-X"], ["In the text", "(Ferguson 1996, 58)"]],
+      say: "A later edition is out under the title <i>Drywall: Professional Techniques for Great Results</i>. Its pages won't match the ones given here." },
+    { id: "bd", short: "Black & Decker", name: "Working with Drywall: Hanging & Finishing Drywall the Professional Way",
+      cite: { Chicago: "Editors of Creative Publishing International. <i>Working with Drywall: Hanging &amp; Finishing Drywall the Professional Way</i>. In cooperation with Black &amp; Decker. Minneapolis: Creative Publishing International, 2009.", APA: "Editors of Creative Publishing International. (2009). <i>Working with drywall: Hanging &amp; finishing drywall the professional way</i>. Creative Publishing International.", MLA: "<i>Working with Drywall: Hanging &amp; Finishing Drywall the Professional Way</i>. Creative Publishing International, 2009." },
+      facts: [["Author", "The Editors of Creative Publishing international, in cooperation with Black & Decker"], ["Edition used", "2009, PDF"], ["ISBN", "978-1-58923-477-2, from library catalogs"], ["In the text", "(Editors of Creative Publishing International 2009, 118)"]],
+      say: "The PDF we worked from has blank spots where the index and catalog data should be, so it may be a pre-print copy. Page numbers in a printed copy could differ slightly." }],
+  whereT: "Which pages back which problem", cols: ["Problem", "Ferguson", "Black & Decker"],
+  addT: "What isn't from the books", add: ["Formulas and sizes marked “added” in the problems, such as crease wander, stud shrinkage and the sound of a leaky wall. They're ordinary geometry and physics, there to make the books' rules move.", "Some safety warnings, each marked as added.", "The drawings. They were made for this lesson with the Anatomy figure kit (MIT license), and none are copied from the books. The typeface is Barlow (SIL Open Font License)."],
+};
+T.cites = { seams: ["9, 11–12, 55", "34–35, 48"], room: ["14–18, 38", "22, 35"], ceiling: ["3–6, 9, 48, 52, 105", "47, 87"], screws: ["", "20, 36, 47"], float: ["49–50, 53", "46, 51"], gable: ["15, 58", ""], joint: ["3, 67, 76–77, 83, 102–103", "57, 61, 75, 78"], coats: ["36–37, 61–62, 74, 79, 84", "24, 68"], round: ["94–97", "51"], sand: ["86–93", "80–83"],
+  finish: ["121", "62–63, 98"], paint: ["120–124", "86, 98–105"], spray: ["125–128", "84–88"], knock: ["128–131", "88–91"], trowel: ["131", "90–91"], veneer: ["", "92–97"], paper: ["131", "62–63"], old: ["125, 128", "84, 150"],
+  curve: ["4, 8, 97–99", "110, 112–113"], arch: ["98, 100–101", "66, 134–135"], dome: ["", "136–139"], soffit: ["59", "64, 118–119"], sound: ["106", "124–127, 130"], cement: ["10, 108–109", "58–59"], garage: ["15, 57", "116–117"], basement: ["", "120–123"], pop: ["85, 110–111", "142"], patch: ["112–118", "144–146"], leak: ["118–119", "152–153"] };
+T.mismatch.splice(-1, 0, "<b>The garage wall next to the house.</b> Ferguson uses ⅝ in. fire-resistant sheet (p. 15). Black & Decker gives ½ in. as the usual minimum (p. 116).", "<b>Roller nap for texture.</b> Ferguson: ½ in. or less (p. 131). Black & Decker: ¼ to 1 in. (p. 90).", "<b>A new screw beside a popped one.</b> Ferguson: 1½ in. away (p. 110). Black & Decker: 2 in. (p. 142).", "<b>First sanding.</b> Ferguson starts with 120 grit (p. 87). Black & Decker's text agrees (p. 80), but its photo steps start at 150 paper or 220 screen (p. 81).");
 
 /* Figures, drawn with the anatomy kit. Each takes (inputs, outputs) and returns SVG markup. */
 const VW = 760, VH = 470;
@@ -1968,6 +2391,364 @@ function figOld(i, o) {
   return out.join("");
 }
 
+/* Figures for the problems in model-more.js. Same rules as figs.js: (inputs, outputs) in, SVG markup out. */
+const line = (P, pts, o) => L(pathOf(pts.map(at(P))), o);
+const arcOf = (n, f) => Array.from({ length: n + 1 }, (_, k) => f(k / n));
+const drum = (P, x, y, r, z, h, o = {}) => S(cylinder(x, y, r, z, h, P, 28), { tone: "mid", ...o });
+const vruler = (P, x, y, z0, z1, step) => { const out = [plane(P, x - 4, x + 4, z0, z1, y, 3, "hi", "tapeface")]; for (let z = z0 + step; z < z1 - 0.1; z += step) out.push(seg(P, [x - 4, y, z], [x - (Math.round((z - z0) / step) % 4 ? 1 : -1.5), y, z], { tone: "hi" })); return out.join(""); };
+
+/* ---------- gable wall ---------- */
+const PG = cam([...boxCorners({ x: -86, y: -20, w: 172, d: 96, r: 6 }, -13, 0), [-60, 0, 128], [60, 0, 128]], 62, 26, 12);
+function figGable(i, o) {
+  const P = PG, u = Math.min(0.74, 126 / o.peak), W = i.A * 12 * u, X = -W / 2, B = i.B * u, h = 48 * u, half = W / 2, out = [];
+  const top = (x) => h + B + (half - Math.abs(x)) * o.per, C = o.C * u;
+  out.push(deck(P, { x: -86, y: -20, w: 172, d: 96, r: 6 }, 0, 8, {}));
+  for (let k = 0; k * 16 * u <= half + 0.1; k++) for (const sg of k ? [-1, 1] : [1]) { const x = Math.max(X, Math.min(-X - 1, sg * k * 16 * u - 0.5)); out.push([x, box(P, x, -4, 0, 1, 3.5, top(x + 0.5), { tone: "lo", r: 0 })]); }
+  const st = out.splice(1).sort((a, b) => a[0] - b[0]).map((q) => q[1]); st.push(box(P, X, -4, 0, 1, 3.5, top(X), { tone: "lo", r: 0 }), box(P, -X - 1, -4, 0, 1, 3.5, top(X), { tone: "lo", r: 0 })); out.push(...st);
+  for (const s of [-1, 1]) out.push(face(P, [[s * half, -4, h + B], [0, -4, top(0)], [0, 0, top(0)], [s * half, 0, h + B]], s < 0 ? 1 : 3, "mid"), face(P, [[s * half, 0, h + B], [0, 0, top(0)], [0, 0, top(0) + 3], [s * half, 0, h + B + 3]], 1, "mid"));
+  out.push(box(P, X, 0, 0, W, 1.6, h, { tone: "mid", r: 0 }));
+  const y = 1.6, sh = o.reach ? [[X, y, h], [-X, y, h], [-X, y, h + B], [-X - C, y, 2 * h], [X + C, y, 2 * h], [X, y, h + B]] : [[X, y, h], [-X, y, h], [-X, y, h + B], [0, y, top(0)], [X, y, h + B]];
+  out.push(face(P, sh, 3, "hi", "mud"), dots(P, arcOf(Math.round(i.A * 0.75), (q) => [X + 2 + q * (W - 4), y, h + 2]), { size: 0.6 }));
+  out.push(face(P, [[X, y, 2 * h], [X + (o.reach ? C : half), y, 2 * h], [X, y, h + B]].slice(0, 3), 3, null, "ghost"), line(P, [[X, y, h + B], [X, y, 2 * h], [X + Math.min(C, half), y, 2 * h]], { tone: "faint", dashed: true }), line(P, [[-X, y, h + B], [-X, y, 2 * h], [-X - Math.min(C, half), y, 2 * h]], { tone: "faint", dashed: true }));
+  out.push(seg(P, [-X, y + 0.2, h], [-X, y + 0.2, h + B], { tone: "blue", className: "bold" }));
+  if (o.reach) out.push(vruler(P, -X - C, y + 0.4, h, 2 * h, 3 * u * 2), plane(P, -X - C - 14, -X - C + 14, h - 1.5, h + 1.5, y + 0.5, 3, "hi", "tapeface"), seg(P, [-X - C, y + 0.6, 2 * h], [-X, y + 0.6, 2 * h], { tone: "red", className: "bold" }), dots(P, [[-X - C, y + 0.6, 2 * h], [-X, y + 0.6, 2 * h]], { size: 1.1, tone: "red" }));
+  /* the two offcuts, flat on the deck */
+  const a = Math.min(o.reach ? C : half, 56), b = (48 - i.B) * u * Math.min(1, half / Math.max(C, half)) || 1;
+  for (const [ox, oy] of [[-70, 30], [4, 30]]) out.push(face(P, [[ox, oy, 0.6], [ox + a, oy, 0.6], [ox, oy + Math.max(2, b), 0.6]], 3, "mid"));
+  return out.join("");
+}
+
+/* ---------- floating corner ---------- */
+const PF = cam([[-24, 0, -76], [92, 0, -76], [92, 0, 48], [-24, -50, 48], [92, -50, 48], [92, -50, -76]], 66, 22, 18);
+function figFloat(i, o) {
+  const P = PF, u = 5, lift = i.d * u * 9, y0 = -46, t = 2.6, X1 = 88, out = [], free = i.how === "float";
+  const cz = (x) => free ? lift * Math.min(1, x / (7 * u)) : lift, xs = [0, 8, 16, 24, 35, X1];
+  out.push(box(P, -18, y0, -74, 18, -y0, 74, { tone: "mid", r: 0 }));
+  for (const x of [-14, -9, -4]) out.push(seg(P, [x, 0, -74], [x, 0, 0], { tone: "faint" }));
+  const wt = -t; out.push(box(P, 0, y0, -74, t, -y0, 74 + wt, { tone: "hi", r: 0 }));
+  if (i.glue === "yes") out.push(plane(P, -1.6, 0, -70, -30, 0.1, 1, null, "tapeface"));
+  /* ceiling sheet, then the joist that carries it */
+  const lo = xs.map((x) => [x, 0, cz(x) - t]), up = [...xs].reverse().map((x) => [x, 0, cz(x)]);
+  if (o.open) out.push(face(P, [[0, 0.05, -t], [t, 0.05, -t], [t, 0.05, lift - t], [0, 0.05, lift - t]], 1, "red", "bad"));
+  out.push(face(P, [[X1, y0, lift - t], [X1, 0, lift - t], [X1, 0, lift], [X1, y0, lift]], 0, "hi"), face(P, [...up.map(([x, , z]) => [x, y0, z]).reverse(), ...up], 3, "mid"), face(P, [...lo, ...up], 1, "hi", "mud"));
+  if (i.glue === "yes") out.push(plane(P, 40, 80, lift, lift + 1.6, 0.1, 1, null, "tapeface"));
+  out.push(box(P, -18, y0, lift + 0.01, X1 + 18, -y0, 44, { tone: "mid", r: 0 }));
+  for (const z of [10, 22, 34]) out.push(seg(P, [-18, 0, lift + z], [X1, 0, lift + z], { tone: "faint" }));
+  const v = (x, z) => face(P, [[x - 2.2, 0.2, z - t], [x + 2.2, 0.2, z - t], [x + 0.8, 0.2, z], [x + 0.5, 0.2, z + 5], [x, 0.2, z + 7], [x - 0.5, 0.2, z + 5], [x - 0.8, 0.2, z]], 0, "lit", "ink");
+  const w = (z) => face(P, [[t, 0.2, z - 2.2], [t, 0.2, z + 2.2], [0, 0.2, z + 0.8], [-5, 0.2, z + 0.5], [-7, 0.2, z], [-5, 0.2, z - 0.5], [0, 0.2, z - 0.8]], 0, "lit", "ink");
+  for (const x of i.glue === "yes" ? [free ? 35 : 5] : free ? [35, 78] : [5, 62]) out.push(v(x, cz(x)));
+  for (const z of i.glue === "yes" ? [free ? -40 : -7] : free ? [-40] : [-7, -62]) out.push(w(z));
+  /* tape and compound in the corner */
+  if (o.open) out.push(line(P, [[t, 0.3, -13], [t + 1.2, 0.3, -7], [t, 0.3, -t], [t + 1.5, 0.3, lift * 0.5 - t], [t, 0.3, lift - t]], { tone: "red", className: "bold" }));
+  else out.push(face(P, [[t, 0.3, -14], [t, 0.3, -t], [14, 0.3, cz(14) - t], [t + 1.6, 0.3, -t - 1.6]], 1, "hi", "mudcut"));
+  if (free) out.push(seg(P, [0, 0.3, lift + 14], [35, 0.3, lift + 14], { tone: "blue", className: "bold" }), dots(P, [[0, 0.3, lift + 14], [35, 0.3, lift + 14]], { size: 1.1 }));
+  return out.join("");
+}
+
+/* ---------- sanding ---------- */
+const PS = cam([...boxCorners({ x: -112, y: -58, w: 224, d: 112, r: 4 }, -34, -18), [-90, 10, 62], [90, 10, 62], [-30, -50, 78], [40, -50, 78]], 64, 27, 14);
+function figSand(i, o) {
+  const P = PS, out = [], E = i.h * 210, y0 = -50, y1 = 46, prof = (x) => Math.abs(x) > 62 ? 0 : E * (0.5 + 0.5 * Math.cos(x / 62 * Math.PI));
+  out.push(deck(P, { x: -112, y: -58, w: 224, d: 112, r: 4 }, -18, 8, {}));
+  const xs = arcOf(48, (q) => -100 + 200 * q), f = xs.map((x) => [x, y1, prof(x)]);
+  out.push(face(P, [[100, y0, 0], [100, y1, 0], [100, y1, -17], [100, y0, -17]], 0, "hi"));
+  const mx = xs.filter((x) => Math.abs(x) <= 62.5);
+  out.push(face(P, [...xs.map((x) => [x, y0, prof(x)]), ...[...f].reverse()], 3, "mid"), face(P, [...mx.map((x) => [x, y0, prof(x)]), ...[...mx].reverse().map((x) => [x, y1, prof(x)])], 3, null, "mud"));
+  out.push(face(P, [...f, [100, y1, -17], [-100, y1, -17]], 1, "hi"));
+  out.push(face(P, [...mx.map((x) => [x, y1 + 0.1, prof(x)]), [60, y1 + 0.1, 0], [30, y1 + 0.1, -7 + Math.min(0, E) * 0], [-30, y1 + 0.1, -7], [-60, y1 + 0.1, 0]], 1, "mid", "mudcut"), seg(P, [-24, y1 + 0.2, Math.min(-5, E - 1.5)], [24, y1 + 0.2, Math.min(-5, E - 1.5)], { tone: "red" }), seg(P, [0, y1 + 0.2, -7], [0, y1 + 0.2, -17], { tone: "hi", className: "bold" }));
+  if (o.state === "scratch" || o.state === "soft") for (let k = 0; k < 26; k++) { const x = -50 + rnd(k) * 96, a = -44 + rnd(k + 9) * 40; out.push(seg(P, [x, a, prof(x) + 0.1], [x + 2, a + 12 + rnd(k + 5) * 18, prof(x + 2) + 0.1], { tone: "red" })); }
+  if (o.state === "dig") out.push(face(P, arcOf(26, (q) => [-14 + 20 * Math.cos(q * 6.283), -22 + 15 * Math.sin(q * 6.283), prof(-14) + 0.1]), 0, "red", "bad"));
+  /* the sander, at the back */
+  const hz = prof(-14) + 0.6, hy = -26;
+  if (i.tool === "power") out.push(drum(P, -14, hy, 15, hz, 3, { tone: "hi" }), drum(P, -14, hy, 11, hz + 3, 12, { tone: "mid" }), rod(P, 64, [-14, hy, hz + 11], [30, hy + 8, hz + 18], 3.4, { shade: 2 }));
+  else if (i.tool === "wet") out.push(box(P, -30, hy - 9, hz, 32, 20, 10, { tone: "hi", r: 3, bevel: 1.4, className: "tape" }), dots(P, Array.from({ length: 20 }, (_, k) => [-27 + rnd(k) * 26, hy - 6 + rnd(k + 8) * 14, hz + 10]), { size: 0.8 }), dots(P, Array.from({ length: 9 }, (_, k) => [-34 + rnd(k) * 40, hy + 14 + rnd(k + 3) * 6, hz]), { size: 1.2, tone: "blue" }));
+  else { out.push(box(P, -36, hy - 8, hz, 44, 16, 1.4, { tone: "hi", r: 0, className: "ink" }), box(P, -36, hy - 8, hz + 1.4, 44, 16, 3, { tone: "hi", r: 1 }), drum(P, -14, hy, 4, hz + 4.4, 4, { tone: "hi" }), rod(P, 64, [-14, hy, hz + 8], [26, hy - 18, 76], 1.8, { shade: 3 })); if (i.tool === "vac") out.push(rod(P, 64, [4, hy, hz + 5], [30, hy + 6, hz + 9], 2.6, { shade: 1 }), rod(P, 64, [30, hy + 6, hz + 9], [72, hy, 1.5], 2.6, { shade: 1 })); }
+  const n = Math.round(o.dust * 0.7); if (n) out.push(dots(P, Array.from({ length: n }, (_, k) => [-60 + rnd(k + 2) * 110, hy - 14 + rnd(k + 31) * 34, 6 + rnd(k + 77) ** 1.4 * 50]), { size: 0.8, tone: "lo" }));
+  /* wide trowel held across the seam as a straightedge */
+  const zb = Math.max(E, 0) + 0.2, ty = y1 - 2;
+  const gp = xs.filter((x) => Math.abs(x) <= 80); out.push(face(P, [...gp.map((x) => [x, ty, prof(x)]), [80, ty, zb], [-80, ty, zb]], 1, null, o.big ? "bad" : "tapeface"));
+  out.push(box(P, -80, ty, zb, 160, 1.2, 26, { tone: "hi", r: 0 }), box(P, -34, ty + 1, zb + 11, 68, 4, 5, { tone: "hi", r: 1.5, lit: true }), dots(P, [[-60, ty + 1.3, zb + 14], [60, ty + 1.3, zb + 14]], { size: 0.9 }));
+  return out.join("");
+}
+
+/* ---------- wide inside corner, turned over ---------- */
+const PR = cam([[-78, -86, 40], [78, -86, 40], [-78, 86, 40], [78, 86, 40], [0, 86, -20], [-60, 86, -14], [60, 86, -14]], 74, 42, 16);
+function figRound(i, o) {
+  const P = PR, a = (180 - i.ang) / 2 * RAD, D = 74, Y = 40 + i.len * 2.8, out = [], E = 34, ys = arcOf(40, (q) => -Y + 2 * Y * q);
+  const wob = (y) => o.wander * E * Math.sin(y * 0.09 + 0.6) * 0.5, pt = (s, d, y, z = 0) => [s * d * Math.cos(a), y, d * Math.sin(a) + z];
+  const cr = ys.map((y) => [wob(y), y, 0]);
+  for (const s of [-1, 1]) out.push(face(P, [...cr, pt(s, D, Y), pt(s, D, -Y)], s < 0 ? 3 : 2, "mid"));
+  const th = 6; for (const s of [-1, 1]) out.push(face(P, [[wob(Y), Y, 0], pt(s, D, Y), pt(s, D, Y, -th), [0, Y, -th]], 1, "hi"));
+  for (const s of [-1, 1]) for (const d of [30, 60]) out.push(dots(P, arcOf(7, (q) => pt(s, d, -Y + 6 + q * (2 * Y - 12))), { size: 0.6, tone: "lo" }));
+  if (o.round) {
+    const w = 26, zc = (x) => { const d = Math.abs(x) / Math.cos(a), k = Math.min(1, d / w); return Math.abs(x) * Math.tan(a) + 6 * (1 - k * k) * Math.sin(a) * 1.4; }, ws = arcOf(16, (q) => (2 * q - 1) * w * Math.cos(a));
+    out.push(face(P, [...ws.map((x) => [x, -Y, zc(x)]), ...[...ws].reverse().map((x) => [x, Y, zc(x)])], 3, null, "mud"));
+    for (const x of [ws[3], ws[13]]) out.push(seg(P, [x, -Y, zc(x)], [x, Y, zc(x)], { tone: "faint" }));
+    out.push(line(P, ws.map((x) => [x, Y, zc(x)]), { tone: "hi", className: "bold" }), line(P, [[ws[0], -Y, zc(ws[0])], [ws[0], Y, zc(ws[0])]], { tone: "lo" }), line(P, [[ws[16], -Y, zc(ws[16])], [ws[16], Y, zc(ws[16])]], { tone: "lo" }));
+    const ty = 0; out.push(face(P, [...ws.map((x) => [x * 1.1, ty, zc(x) + 0.4]), ...[...ws].reverse().map((x) => [x * 1.1, ty - 5, zc(x) + 16])], 1, "hi", ""), rod(P, 74, [0, ty - 5, 14], [0, ty - 13, 34], 3, { shade: 2 }));
+  } else {
+    out.push(line(P, cr, { tone: o.wander > 0.15 ? "red" : "hi", className: "bold" }), seg(P, [0, -Y, 0.2], [0, Y, 0.2], { tone: "blue", dashed: true }));
+  }
+  const r = 26; out.push(line(P, arcOf(20, (q) => { const g = a + q * (Math.PI - 2 * a); return [r * Math.cos(g), Y + 0.2, r * Math.sin(g)]; }), { tone: "blue" }), dots(P, [pt(1, r, Y + 0.2), pt(-1, r, Y + 0.2)], { size: 1 }));
+  return out.join("");
+}
+
+/* ---------- archway ---------- */
+const PA = cam([...boxCorners({ x: -92, y: -24, w: 190, d: 104, r: 6 }, -13, 0), [-66, 0, 112], [66, 0, 112]], 60, 28, 12);
+function figArch(i, o) {
+  const P = PA, u = 1.1, w = i.w * u, h = o.h * u, X = 66, H = 112, sp = 100 - h, R = o.R * u, T = 13, out = [], half = o.th / 2, cz = sp + h - R;
+  const arc = arcOf(30, (q) => { const g = -half + q * o.th; return [R * Math.sin(g), cz + R * Math.cos(g)]; });
+  out.push(deck(P, { x: -92, y: -24, w: 190, d: 104, r: 6 }, 0, 8, {}), box(P, -X, -T, 0, X - w / 2, T, 0.01, { tone: "lo", r: 0 }));
+  out.push(face(P, [[-w / 2, -T, 0], [-w / 2, 0, 0], [-w / 2, 0, sp], [-w / 2, -T, sp]], 0, "mid"));
+  for (let k = 0; k < 14; k++) { const [a, b] = [arc[k], arc[k + 1]], nx = -a[0], nz = cz - a[1]; if (nx * 0.44 + nz * 0.47 > 0) out.push(face(P, [[a[0], -T, a[1]], [a[0], 0, a[1]], [b[0], 0, b[1]], [b[0], -T, b[1]]], 1, "faint")); }
+  out.push(face(P, [[-X, 0, 0], [-X, 0, H], [X, 0, H], [X, 0, 0], [w / 2, 0, 0], [w / 2, 0, sp], ...[...arc].reverse().map(([x, z]) => [x, 0, z]), [-w / 2, 0, sp], [-w / 2, 0, 0]], 2, "hi"));
+  out.push(face(P, [[X, -T, 0], [X, 0, 0], [X, 0, H], [X, -T, H]], 0, "hi"), face(P, [[-X, -T, H], [X, -T, H], [X, 0, H], [-X, 0, H]], 3, "hi"));
+  const tone = o.ok ? "blue" : "red"; out.push(line(P, arc.map(([x, z]) => [x, 0.2, z]), { tone, className: "bold" }));
+  for (const s of [-1, 1]) out.push(seg(P, [s * w / 2, 0.2, 2], [s * w / 2, 0.2, sp - 2], { tone: "mid", className: "bold" }), dots(P, arcOf(5, (q) => [s * (w / 2 + 3), 0.2, 6 + q * (sp - 12)]), { size: 0.6 }));
+  out.push(dots(P, arc.filter((_, k) => k % 2 === 1).map(([x, z]) => { const g = Math.atan2(x, z - cz); return [x + 3 * Math.sin(g), 0.2, z + 3 * Math.cos(g)]; }), { size: 0.6 }));
+  /* the strip itself, standing on edge in front */
+  const k = Math.min(1.1, 84 / o.arc), r = o.R * k, t = 4, hh = 17, n = o.cuts ? Math.min(40, o.cuts + 1) : 24, cx = 0, cy = 74 - (1 - Math.cos(half)) * r * 0.55, g = (q) => -half + q * o.th, at2 = (q, rr) => [cx + rr * Math.sin(g(q)), cy + r * Math.cos(half) - rr * Math.cos(g(q))];
+  const parts = Array.from({ length: n }, (_, m) => { const a = m / n, b = (m + 1) / n, e = o.cuts ? 0.12 / n : 0; const q = [at2(a, r), at2(b, r), at2(b - e, r + t), at2(a + e, r + t)]; return { d: q.reduce((s, c) => s + c[0] * 0.5 + c[1] * 0.87, 0), q }; }).sort((a, b) => a.d - b.d);
+  for (const { q } of parts) { const v = (a, b, sh) => face(P, [[...a, 0], [...b, 0], [...b, hh], [...a, hh]], sh, "faint"); out.push(v(q[3], q[2], 1), v(q[0], q[1], 2), face(P, q.map((c) => [...c, hh]), 3, o.ok ? "mid" : "red", o.ok ? "mud" : "bad")); }
+  if (o.state === "wet") out.push(drum(P, 78, 62, 5, 0, 13, { className: "damp" }), drum(P, 78, 62, 1.8, 13, 5, { tone: "hi" }), rod(P, 60, [78, 62, 17], [71, 65, 18], 1.2));
+  return out.join("");
+}
+
+/* ---------- dome, seen from the attic ---------- */
+const PD = cam([...boxCorners({ x: -82, y: -72, w: 164, d: 144, r: 6 }, -52, -36), [-70, -62, 44], [70, 62, 20], [0, 0, 56]], 58, 36, 14);
+function figDome(i, o) {
+  const P = PD, u = 1.55, R = o.hole / 2 * u, X = 74, Y = 62, jh = 13, out = [], hy = R + 3.2;
+  out.push(deck(P, { x: -82, y: -72, w: 164, d: 144, r: 6 }, -36, 8, {}));
+  for (const [x, y] of [[-70, -58], [66, -58], [-70, 54], [66, 54]]) out.push(box(P, x, y, -36, 4, 4, 33, { tone: "lo" }));
+  out.push(box(P, -X, -Y, -3, 2 * X, 2 * Y, 3, { tone: "hi", r: 0 }));
+  const off = i.pos === "on" ? 0 : i.s / 2, xs = []; for (let k = -6; k <= 6; k++) { const x = (k * i.s + off) * u; if (Math.abs(x) < X - 2) xs.push(x); }
+  const isCut = (x) => Math.abs(x / u) - 0.75 < o.hole / 2 - EPS, J = (x, a, b, c) => box(P, x - 1.2, a, 0, 2.4, b - a, jh, { tone: c || "mid", r: 0 });
+  const hx = o.cut ? xs.filter((x) => !isCut(x)) : [], L0 = Math.max(-X, ...hx.filter((x) => x < 0)), L1 = Math.min(X, ...hx.filter((x) => x > 0));
+  const hd = (y) => o.cut ? box(P, L0 + 1.2, y - 1.6, 0, L1 - L0 - 2.4, 3.2, jh, { tone: "hi", r: 0, className: "tape hdr" }) : "";
+  for (const x of xs.filter((x) => x <= 0 && !isCut(x))) out.push(J(x, -Y, Y));
+  const cu = xs.filter(isCut); if (hy < Y - 3) { for (const x of cu) out.push(J(x, -Y, -hy - 1.6)); out.push(hd(-hy)); }
+  const flange = R + 1.2; out.push(drum(P, 0, 0, flange, 0, 1, { tone: "hi" }));
+  const N = 16, ht = Math.min(38, R * 0.72); for (let k = 0; k < N; k++) { const a = k / N * Math.PI / 2, b = (k + 1) / N * Math.PI / 2; out.push(S(cylinder(0, 0, R * Math.cos(a), 1 + ht * Math.sin(a), ht * (Math.sin(b) - Math.sin(a)), P, 40), { tone: k ? "faint" : "hi" })); }
+  out.push(box(P, -5, -5, 1 + ht * 0.99, 10, 10, 7, { tone: "hi", r: 1, lit: true }));
+  if (hy < Y - 3) { out.push(hd(hy)); for (const x of cu) out.push(J(x, hy + 1.6, Y)); }
+  for (const x of xs.filter((x) => x > 0 && !isCut(x))) out.push(J(x, -Y, Y));
+  return out.join("");
+}
+
+/* ---------- soffit over cabinets ---------- */
+const PO = cam([...boxCorners({ x: -100, y: -16, w: 200, d: 84, r: 6 }, -13, 0), [-90, 0, 104], [90, 0, 104], [90, 50, 96]], 60, 24, 12);
+function figSoffit(i, o) {
+  const P = PO, u = 1.7, W = o.w * u, cab = i.cab * u, Z = 40, H = i.drop * u, X = 40 + i.L * 3, out = [], top = Z + H;
+  out.push(deck(P, { x: -100, y: -16, w: 200, d: 84, r: 6 }, 0, 8, {}), box(P, -X, -4, 0, 2 * X, 4, top + 2, { tone: "mid", r: 0 }));
+  /* cabinets */
+  out.push(box(P, -X + 6, 0, 8, 2 * X - 12, cab, Z - 8, { tone: "hi", r: 0 }));
+  const n = Math.max(2, Math.round(i.L / 2)), cw = (2 * X - 12) / n; for (let k = 0; k < n; k++) { const x = -X + 6 + k * cw; out.push(line(P, [[x + 2, cab + 0.1, 11], [x + cw - 2, cab + 0.1, 11], [x + cw - 2, cab + 0.1, Z - 3], [x + 2, cab + 0.1, Z - 3], [x + 2, cab + 0.1, 11]], { tone: "mid" }), dots(P, [[x + (k % 2 ? 4.5 : cw - 4.5), cab + 0.1, 15]], { size: 1 })); }
+  if (i.light === "cans") for (const x of [-X * 0.45, X * 0.45]) { const y = cab + Math.max(3, (W - cab) / 2); out.push(`<path class="f-cone ${o.state === "ok" ? "" : "no"}" d="${pathOf(convexHull([[x - 4, y, Z], [x + 4, y, Z], ...arcOf(20, (q) => [x + 17 * Math.cos(q * 6.283), y + 13 * Math.sin(q * 6.283), 0])].map(at(P))), true)}"/>`); }
+  /* left half: framing, right half: covered */
+  const f = 2.6, mid = 4, F = W - 1, bars = Math.max(2, Math.round(o.bars / 2));
+  out.push(box(P, -X, 0, Z, X + mid, f, f, { tone: "hi", r: 0 }));
+  for (let k = 0; k < bars; k++) out.push(box(P, -X + k * (X + mid - f) / (bars - 1), f, Z, f, Math.max(0.5, F - 2 * f), f, { tone: "mid", r: 0 }));
+  out.push(box(P, -X, F - f, Z, X + mid, f, f, { tone: "hi", r: 0 })); for (let k = 0; k < bars; k++) out.push(box(P, -X + k * (X + mid - f) / (bars - 1), F - f, Z + f, f, f, H - 2 * f, { tone: "mid", r: 0 })); out.push(box(P, -X, F - f, top - f, X + mid, f, f, { tone: "hi", r: 0 }));
+  if (i.light === "cans") out.push(drum(P, -X * 0.45, cab + Math.max(3, (W - cab) / 2), 5, Z + 1, 9, { tone: "hi", lit: true }));
+  out.push(box(P, mid, 0, Z - 1, X - mid, W, H + 1, { tone: "hi", r: 0 }), seg(P, [mid, W + 0.1, Z - 1], [X, W + 0.1, Z - 1], { tone: "blue", className: "bold" }), dots(P, arcOf(6, (q) => [mid + 5 + q * (X - mid - 10), W + 0.1, Z + 3]), { size: 0.7 }));
+  /* joists above */
+  if (i.dir === "perp") for (let x = -X + 2; x < X - 2; x += 20) out.push(box(P, x, -4, top, 2.6, W + 12, 11, { tone: "lo", r: 0 }));
+  else { out.push(box(P, -X, 2, top, 2 * X, 2.6, 11, { tone: "lo", r: 0 })); for (let x = -X + 4; x < X - 4; x += 22) out.push(box(P, x, 0, top, 5, W - 2.6, 2.6, { tone: "hi", r: 0, className: "tape" })); out.push(box(P, -X, W + 6, top, 2 * X, 2.6, 11, { tone: "lo", r: 0 })); }
+  return out.join("");
+}
+
+/* ---------- cement board, exploded ---------- */
+const PC = cam([...boxCorners({ x: -92, y: -24, w: 184, d: 118, r: 6 }, -13, 0), [-74, 0, 116], [74, 26, 116]], 58, 26, 12);
+function figCement(i, o) {
+  const P = PC, X = 72, H = 112, out = [], F = (k) => o.faults.includes(k), sp = i.s * 2.2, bz = 22 + Math.max(0.4, i.gap * 16);
+  out.push(deck(P, { x: -92, y: -24, w: 184, d: 118, r: 6 }, 0, 8, {}), box(P, -X, -10, 0, 2 * X, 8, 3, { tone: "mid", r: 0 }));
+  const st = []; for (let x = -X; x < X - 3; x += sp) st.push(x); st.push(X - 3);
+  for (const x of st) out.push(box(P, x, -10, 3, 3, 8, H - 6, { tone: "mid", r: 0 }));
+  out.push(box(P, -X, -10, H - 3, 2 * X, 8, 3, { tone: "mid", r: 0 }));
+  const drops = (y, n, x0, x1, t) => dots(P, Array.from({ length: n }, (_, k) => [x0 + rnd(k + 3) * (x1 - x0), y, 26 + rnd(k + 41) * 78]), { size: 1.5, tone: t });
+  if (o.wets) out.push(drops(-1.6, 34, -X, X, "blue"));
+  if (i.barrier === "yes") { out.push(plane(P, -X + 14, X, 4, H, 7, 1, "blue", "sheetw")); for (const z of [40, 78]) out.push(seg(P, [-X + 14, 7.1, z], [X, 7.1, z], { tone: "blue" })); }
+  const cls = i.board === "green" ? "grn" : i.board === "dens" ? "mud" : "", x0 = -X + 30, mz = (bz + H) / 2;
+  const bd = (a, b, c, d) => { out.push(box(P, a, 20, c, b - a, 4, d - c, { tone: "hi", r: 0, className: cls })); const g = []; for (let x = a + 3; x < b; x += Math.min(sp, 40)) for (let z = c + 3; z < d - 1; z += i.sp * 2.2) g.push([x, 24.1, z]); out.push(dots(P, g, { size: 0.9, tone: F("screws") ? "red" : "hi" })); if (!cls) { const m = []; for (let k = 0; k < 90; k++) m.push([a + rnd(k + a) * (b - a), 24.1, c + rnd(k + 200) * (d - c)]); out.push(dots(P, m, { size: 0.45, tone: "lo" })); } };
+  bd(x0, 20, bz, mz - 1); bd(22, X, bz, mz - 1); bd(x0, -6, mz + 1, H); bd(-4, X, mz + 1, H);
+  if (F("green")) for (let k = 0; k < 7; k++) { const x = x0 + 8 + rnd(k) * 86, z = 32 + rnd(k + 5) * 60; out.push(face(P, arcOf(14, (q) => [x + (6 + 3 * rnd(k + 2)) * Math.cos(q * 6.283), 24.2, z + (5 + 3 * rnd(k + 4)) * Math.sin(q * 6.283)]), 1, "red", "bad")); }
+  /* tile over the right end */
+  for (let r = 0; r < 5; r++) for (let c = 0; c < 3; c++) if (c + r * 0.6 > 0.5 || r > 0) out.push(box(P, 32 + c * 13.4, 32, bz + r * 13.4, 12.6, 2, 12.6, { tone: "hi", r: 0.8 }));
+  out.push(drops(35, 12, 30, X, "blue"));
+  out.push(box(P, -X, 26, 0, 2 * X, 44, 21, { tone: "hi", r: 6, bevel: 1.4 }), L(planOutline({ x: -X + 7, y: 33, w: 2 * X - 14, d: 30, r: 10 }, 21, P, 6), { tone: "mid" }));
+  if (F("gap")) out.push(seg(P, [x0, 24.2, bz], [30, 24.2, bz], { tone: "red", className: "bold" }));
+  return out.join("");
+}
+
+/* ---------- garage ---------- */
+const PE = cam([...boxCorners({ x: -140, y: -66, w: 290, d: 132, r: 8 }, -13, 0), [-120, -40, 92], [120, -46, 96]], 56, 32, 12);
+function figGarage(i, o) {
+  const P = PE, u = 5, H = i.H * u, g = i.type === "att" ? 0 : i.g * u, x0 = -44 + g, x1 = x0 + 92, d = 24 + i.L * 2.2, Y = d / 2, out = [], hot = o.need ? "tapeface" : "";
+  out.push(deck(P, { x: -140, y: -66, w: 290, d: 132, r: 8 }, 0, 8, {}));
+  out.push(box(P, -122, -46, 0, 76, 92, 52, { tone: "mid", r: 0 }), face(P, [[-124, 48, 52], [-44, 48, 52], [-44, 0, 88], [-124, 0, 88]], 2, "hi"), face(P, [[-44, -48, 52], [-44, 48, 52], [-44, 0, 88]], 0, "hi"));
+  for (const x of [-112, -72]) out.push(plane(P, x, x + 18, 18, 40, 46.1, 0, "hi"), seg(P, [x + 9, 46.1, 18], [x + 9, 46.1, 40], { tone: "mid" })); out.push(plane(P, -89, -77, 0, 36, 46.1, 3, "hi"), dots(P, [[-79.5, 46.2, 17]], { size: 1 }));
+  if (g) { out.push(seg(P, [-46, 52, 0.1], [x0, 52, 0.1], { tone: o.need ? "red" : "blue", className: "bold" }), dots(P, [[-46, 52, 0.1], [x0, 52, 0.1]], { size: 1.2, tone: o.need ? "red" : "blue" })); }
+  /* garage floor, the wall next to the house, back wall */
+  out.push(face(P, [[x0, -Y, 0.2], [x1, -Y, 0.2], [x1, Y, 0.2], [x0, Y, 0.2]], 3, "mid"), box(P, x0 - 3, -Y - 3, 0, 98, 3, H, { tone: "mid", r: 0 }));
+  out.push(box(P, x0 - 3, -Y, 0, 3, d, H, { tone: "mid", r: 0 }), face(P, [[x0 + 0.1, -Y, 0], [x0 + 0.1, Y, 0], [x0 + 0.1, Y, H], [x0 + 0.1, -Y, H]], 2, "hi", hot));
+  if (o.need) { const f = d / i.L, v = []; if (o.up) for (let y = 4; y < i.L; y += 4) v.push(seg(P, [x0 + 0.2, -Y + y * f, 0], [x0 + 0.2, -Y + y * f, H], { tone: "hi" })); else { for (let r = 1; r < o.rows; r++) v.push(seg(P, [x0 + 0.2, -Y, H - r * 4 * u], [x0 + 0.2, Y, H - r * 4 * u], { tone: "hi" })); if (o.butts) for (let r = 0; r < o.rows; r++) { const y = -Y + (r % 2 ? i.L - 16 : 16) * f, z1 = H - r * 4 * u; v.push(seg(P, [x0 + 0.2, y, Math.max(0, z1 - 4 * u)], [x0 + 0.2, y, z1], { tone: "red", className: "bold" })); } } out.push(...v); }
+  else for (let y = -Y + 4; y < Y; y += 9) out.push(seg(P, [x0 + 0.2, y, 0], [x0 + 0.2, y, H], { tone: "lo" }));
+  /* a car, cut-down near walls */
+  const cx = x0 + 48; out.push(box(P, cx - 13, -Y + 12, 3, 26, d - 26, 9, { tone: "hi", r: 5, bevel: 1.2 }), box(P, cx - 11, -Y + 20, 12, 22, (d - 26) * 0.5, 7, { tone: "hi", r: 5, bevel: 1.4 }));
+  out.push(box(P, x1, -Y - 3, 0, 3, d + 3, 7, { tone: "mid", r: 0 }), box(P, x0 - 3, Y, 0, 10, 3, 7, { tone: "mid", r: 0 }), box(P, x1 - 7, Y, 0, 10, 3, 7, { tone: "mid", r: 0 }));
+  if (o.ceil) { const z = H + 10; out.push(box(P, x0 - 3, -Y - 3, z, 98, d * 0.42, 2, { tone: "hi", r: 0, className: "tape" }), box(P, x0 + 2, -Y, z + 2, 88, d * 0.42 - 6, 20, { tone: "mid", r: 0 }), plane(P, x0 + 32, x0 + 58, z + 7, z + 18, -Y + d * 0.42 - 5.9, 0, "hi")); }
+  return out.join("");
+}
+
+/* ---------- basement wall in section ---------- */
+const PB = cam([[-66, 0, -14], [86, 0, -14], [-66, -64, 104], [70, -64, 104], [70, 0, 104], [86, -64, -14]], 58, 28, 16);
+function figBasement(i, o) {
+  const P = PB, u = 6.4, D = 62, H = 100, out = [], stud = i.sys === "stud", bad = !o.ok;
+  let x = -14; const slab = (w, h, opt) => { const s = box(P, x, -D, 0, w, D, h, { tone: "hi", r: 0, ...opt }); x += w; return s; };
+  out.push(box(P, -62, -D, -10, 144, D, 10, { tone: "mid", r: 0 }), dots(P, Array.from({ length: 60 }, (_, k) => [-60 + rnd(k) * 140, 0.1, -9 + rnd(k + 9) * 8]), { size: 0.5, tone: "lo" }));
+  out.push(box(P, -62, -D, 0, 48, D, 88, { tone: "hi", r: 0 }));
+  for (let r = 1; r < 5; r++) out.push(seg(P, [-62, 0.1, r * 17.6], [-14, 0.1, r * 17.6], { tone: "mid" })); for (let r = 0; r < 5; r++) out.push(plane(P, -54, -22, r * 17.6 + 3, r * 17.6 + 15, 0.1, 0, "lo"));
+  if (i.wet === "yes") out.push(dots(P, Array.from({ length: 44 }, (_, k) => [-60 + rnd(k + 3) * 46, 0.3, 3 + rnd(k + 60) * 80]), { size: 1.7, tone: "blue" }));
+  if (stud) {
+    if (i.ins === "foam") out.push(slab(2 * u, 92, { className: "damp" }));
+    x += i.gap * u;
+    const sx = x, sw = 3.5 * u; out.push(box(P, sx, -D, 0, sw, D, 5, { tone: "mid", r: 0 }));
+    for (const y of [-D, -D / 2 - 3]) out.push(box(P, sx, y, 5, sw, 5, H - 15, { tone: "mid", r: 0 }));
+    if (i.ins === "batt") out.push(box(P, sx, -D + 6, 5, sw, D - 6, H - 15, { tone: "mid", r: 0 }), face(P, [[sx, 0.1, 5], [sx + sw, 0.1, 5], [sx + sw, 0.1, H - 10], [sx, 0.1, H - 10]], 1, "red", "bad"), ...arcOf(9, (q) => line(P, arcOf(8, (k) => [sx + k * sw, 0.2, 9 + q * (H - 24) + 2.5 * Math.sin(k * 12.5)]), { tone: "red" })));
+    else out.push(box(P, sx, -6, 5, sw, 5.9, H - 15, { tone: "hi", r: 0 }));
+    out.push(box(P, sx, -D, H - 10, sw, D, 5, { tone: "hi", r: 0 })); if (i.ins !== "batt") for (const k of [6, 13, 18]) out.push(seg(P, [sx + k, 0, 5], [sx + k, 0, H - 10], { tone: "faint" })); x += sw;
+  } else { const sx = x; if (i.ins !== "none") out.push(box(P, sx, -D, 0, 1.5 * u, D, 84, { tone: "mid", r: 0, className: i.ins === "foam" ? "damp" : "badbox" })); for (const y of [-D, -D / 2, -6]) out.push(box(P, sx, y, 0, 1.5 * u, 5.9, 88, { tone: "hi", r: 0 })); x += 1.5 * u; }
+  if (i.vb === "yes") out.push(slab(1.2, H - 2, { className: "badbox" }));
+  out.push(slab(0.5 * u, H, { className: "mud" }));
+  out.push(dots(P, arcOf(5, (q) => [x + 0.1, -D + 5 + q * (D - 10), 92]), { size: 0.7 }));
+  if (bad && i.wet === "yes") out.push(line(P, arcOf(10, (q) => [x - 2 + 10 * Math.sin(q * 3.14), 0.4, 2 + 30 * q]), { tone: "blue", className: "bold" }));
+  /* floor given up, on a tape */
+  out.push(face(P, [[-14, 3, -10], [x, 3, -10], [x, 9, -10], [-14, 9, -10]], 3, "hi", bad ? "bad" : "tapeface")); for (let k = 1; k * u < x + 14; k++) out.push(seg(P, [-14 + k * u, 3, -9.9], [-14 + k * u, 5.6, -9.9], { tone: "hi" }));
+  return out.join("");
+}
+
+/* ---------- hand textures ---------- */
+const PT = cam([...boxCorners({ x: -116, y: -30, w: 232, d: 126, r: 8 }, -13, 0), [-100, 0, 116], [100, 0, 116]], 60, 24, 12);
+function figTrowel(i, o) {
+  const P = PT, w = 184, h = 104, z0 = 6, out = [], y = 0.1, keep = o.state === "wet" ? 0.35 : o.state === "stiff" ? 0.5 : 1, deep = Math.min(1, i.t * 8);
+  out.push(deck(P, { x: -116, y: -30, w: 232, d: 126, r: 8 }, 0, 8, {}), easel(P, w, h), plane(P, -w / 2, w / 2 - 34, z0, z0 + h, y, 1, null, "mud"));
+  const x1 = w / 2 - 36, tn = o.ok ? "mid" : o.state === "wet" ? "faint" : "red";
+  if (i.kind === "swirl") { const r = 21; for (let q = 0; q < 6; q++) for (let c = 0; c < 9; c++) { const cx = -w / 2 + 6 + c * 18 + (q % 2) * 9, cz = z0 + h - 8 - q * 17; if (cx + 8 > x1) continue; const clip = (rr) => arcOf(12, (k) => [cx + rr * Math.cos(Math.PI * k), y + 0.1, cz + rr * Math.sin(Math.PI * k) - 8]).filter(([a, , b]) => a > -w / 2 && a < x1 && b < z0 + h && b > z0); const big = clip(r * 0.62); if (big.length > 3) out.push(face(P, big, 3, null, "mud")); for (const f of [0.22, 0.34, 0.46, 0.58]) if (rnd(q * 40 + c * 5 + f) < keep) { const l = clip(r * f); if (l.length > 3) out.push(line(P, l, { tone: tn })); } } }
+  else if (i.kind === "stipple") { for (let k = 0; k < 420 * keep; k++) { const x = -w / 2 + 3 + rnd(k) * (x1 + w / 2 - 8), z = z0 + 3 + rnd(k + 500) * (h - 8), a = 1.4 + 2.2 * rnd(k + 90) * (0.6 + deep); out.push(line(P, [[x, y + 0.1, z], [x + a * 0.5, y + 0.1, z + a], [x + a * 0.2, y + 0.1, z + 2 * a]], { tone: tn })); } }
+  else for (let k = 0; k < 150 * Math.max(0.6, keep); k++) { const x = -w / 2 + 4 + rnd(k + 7) * (x1 + w / 2 - 34), z = z0 + 5 + rnd(k + 70) * (h - 24), a = (rnd(k + 30) - 0.5) * 2.4, c = Math.cos(a), s = Math.sin(a), L1 = 16 + 10 * rnd(k), W1 = 6; const q = [[0, 0], [L1, 0], [L1, W1], [0, W1]].map(([m, n]) => [Math.max(-w / 2, Math.min(x1, x + m * c - n * s)), y + 0.1, Math.max(z0, Math.min(z0 + h, z + m * s + n * c))]); out.push(face(P, q, 1, null, k % 3 ? "mud" : "mudcut soft"), seg(P, q[k % 2 ? 3 : 0], q[k % 2 ? 2 : 1], { tone: tn })); }
+  /* the tool, where the pattern stops */
+  const tx = x1 - 6, tz = 60;
+  if (i.kind === "swirl") out.push(box(P, tx - 13, 2, tz - 3, 26, 6, 5, { tone: "hi", r: 1 }), ...arcOf(8, (q) => seg(P, [tx - 12 + q * 24, 2.5, tz - 3], [tx - 12 + q * 24, 0.4, tz - 11], { tone: "hi" })), rod(P, 60, [tx, 6, tz + 2], [tx + 8, 26, tz - 14], 1.9, { shade: 3 }));
+  else if (i.kind === "stipple") { const r = 5, ring2 = (x) => arcOf(23, (k) => [x, r + 0.6 + r * Math.cos(k * 6.283), tz + r * Math.sin(k * 6.283)]), hull = pathOf(convexHull([...ring2(tx - 13), ...ring2(tx + 13)].map(at(P))), true); out.push(`<path class="f-face mud" data-shade="1" d="${hull}"/>`, L(hull, { tone: "hi", className: "bold" }), face(P, ring2(tx + 13), 0, "hi"), rod(P, 60, [tx + 14, r, tz], [tx + 17, r, tz], 0.9), rod(P, 60, [tx + 17, r, tz], [tx + 4, r + 14, tz - 20], 0.9), rod(P, 60, [tx + 4, r + 14, tz - 20], [tx + 4, r + 40, 6], 1.7, { shade: 3 })); }
+  else out.push(face(P, [[tx - 12, 0.6, tz - 8], [tx + 12, 0.6, tz - 8], [tx + 12, 9, tz + 10], [tx - 12, 9, tz + 10]], 3, "lit"), rod(P, 60, [tx, 9, tz + 9], [tx + 5, 24, tz + 20], 2.6, { shade: 2 }));
+  for (let k = 0; k < Math.min(5, o.pails); k++) out.push(pail(P, -84 + k * 19, 62 + (k % 2) * 14, 0, 1.05));
+  return out.join("");
+}
+
+/* ---------- veneer plaster ---------- */
+const PV = cam([...boxCorners({ x: -106, y: -34, w: 212, d: 128, r: 8 }, -13, 0), [-88, -6, 112], [88, 10, 112]], 58, 25, 12);
+function figVeneer(i, o) {
+  const P = PV, X = 86, H = 108, out = [], blue = i.base === "blue";
+  out.push(deck(P, { x: -106, y: -34, w: 212, d: 128, r: 8 }, 0, 8, {}), box(P, -X, -16, 0, 2 * X, 8, 3, { tone: "mid", r: 0 }));
+  for (let x = -X; x < X; x += 33.8) out.push(box(P, x, -16, 3, 3, 8, H - 6, { tone: "mid", r: 0 })); out.push(box(P, -X, -16, H - 3, 2 * X, 8, 3, { tone: "mid", r: 0 }));
+  const b0 = -X + 26; out.push(box(P, b0, -8, 1, X - b0, 6, H - 1, { tone: "hi", r: 0, className: blue ? "blu" : "" }));
+  /* seam, meshed and bedded */
+  const zs = 56; out.push(plane(P, b0, X, zs - 6, zs + 6, -1.9, 1, null, "mud")); for (let x = b0 + 3; x < b0 + 40; x += 3) out.push(seg(P, [x, -1.8, zs - 4], [x, -1.8, zs + 4], { tone: "lo" })); for (const z of [-4, 0, 4]) out.push(seg(P, [b0, -1.8, zs + z], [b0 + 42, -1.8, zs + z], { tone: "lo" }));
+  let y = -2, x0 = b0 + 42;
+  if (o.two) { out.push(box(P, x0, y, 1, X - x0, 5, H - 1, { tone: "hi", r: 0, className: "brd" })); for (let z = 6; z < H; z += 4.5) out.push(line(P, arcOf(10, (q) => [x0 + q * 44, y + 5.1, z + Math.sin(q * 9 + z)]), { tone: "mid" })); y += 5; x0 += 40; }
+  const stop = i.stop !== "whole", xe = X, xm = x0 + (X - x0) * 0.55, bad = o.state === "base";
+  out.push(box(P, x0, y, 1, xe - x0, 4, H - 1, { tone: bad ? "red" : "hi", r: 0, className: "mud" }));
+  if (stop) { out.push(seg(P, [xm, y + 4.1, 1], [xm, y + 4.1, H], { tone: i.stop === "feather" ? "red" : "mid", className: i.stop === "feather" ? "bold" : "" })); if (i.stop === "feather") out.push(plane(P, xm - 7, xm + 5, 1, H, y + 4.05, 0, null, "bad")); }
+  if (bad) for (let k = 0; k < 6; k++) { const x = x0 + 5 + rnd(k) * (xe - x0 - 14), z = 14 + k * 15; out.push(line(P, [[x, y + 4.1, z], [x + 4, y + 4.1, z + 5], [x + 3, y + 4.1, z + 9], [x + 9, y + 4.1, z + 14]], { tone: "red", className: "bold" })); }
+  else { const tx = Math.min(xe - 12, stop ? xm - 9 : (x0 + xe) / 2); out.push(face(P, [[tx - 13, y + 5, 66], [tx + 13, y + 5, 66], [tx + 13, y + 9, 78], [tx - 13, y + 9, 78]], 3, "lit"), rod(P, 58, [tx - 7, y + 15, 72], [tx + 7, y + 15, 72], 2.4, { shade: 2 })); }
+  /* hawk, drum and spray bottle */
+  out.push(drum(P, -70, 62, 15, 0, 26, { tone: "mid", inner: L([0.3, 0.7].map((q) => sideArc(-70, 62, 15, 26 * q, P, 24)).join(""), { tone: "faint" }) }), drum(P, -70, 62, 13, 26, 1, { tone: "hi", className: "mud" }), rod(P, 58, [-66, 62, 27], [-58, 58, 50], 1.4, { shade: 2 }));
+  out.push(drum(P, 20, 66, 3, 0, 9, { tone: "hi" }), box(P, 5, 52, 9, 30, 28, 1.6, { tone: "hi", r: 1 }), S(cylinder(20, 66, 9, 10.6, 5, P, 24, 2), { tone: "hi", className: "mud" }), drum(P, 60, 64, 4.5, 0, 13, { tone: "mid", className: "damp" }), box(P, 57, 62, 13, 8, 4, 5, { tone: "hi", r: 1 }));
+  return out.join("");
+}
+
+/* ---------- wall coverings ---------- */
+function figPaper(i, o) {
+  const P = PT, w = 184, h = 104, z0 = 6, z1 = z0 + h, out = [], y = 0.1, X = -w / 2, F = (k) => o.faults.includes(k);
+  out.push(deck(P, { x: -116, y: -30, w: 232, d: 126, r: 8 }, 0, 8, {}), easel(P, w, h));
+  const op = [1, 0.75, 0.5][i.coats - 1]; out.push(`<g style="opacity:${1.5 - op}">` + plane(P, X, X + w, 52, 52 + 6 + i.coats * 4, y, 1, null, "mud") + plane(P, 6, 14 + i.coats * 4, z0, 52, y, 1, null, "mud") + `</g>`);
+  if (F("rough")) out.push(dots(P, Array.from({ length: 60 }, (_, k) => [X + rnd(k) * w, y, 52 + rnd(k + 3) * 16]), { size: 1.1, tone: "mid" }));
+  if (i.stain !== "none") out.push(face(P, arcOf(24, (q) => [34 + (15 + 4 * rnd(Math.floor(q * 24))) * Math.cos(q * 6.283), y + 0.05, 86 + (9 + 3 * rnd(Math.floor(q * 24) + 40)) * Math.sin(q * 6.283)]), 1, "lo", i.stain === "open" ? "stain" : "mudcut"));
+  if (i.prep !== "bare") out.push(`<g style="opacity:.55">` + plane(P, X, X + w, z0, z1, y + 0.1, 3, null, i.prep === "size" ? "primed" : "") + "</g>");
+  /* four drops of paper, the last one still going up */
+  const sw = 36; for (let c = 0; c < 4; c++) { const a = X + c * sw, last = c === 3, lo = last ? 44 : z0, peel = F("bare") || F("size"); out.push(plane(P, a, a + sw, lo, z1, y + 0.3, i.cover === "heavy" ? 2 : 3, "hi", "wallp")); for (let k = 1; k < 6; k++) out.push(seg(P, [a + k * 6, y + 0.35, lo], [a + k * 6, y + 0.35, z1], { tone: k % 2 ? "lo" : "faint" }));
+    if (peel && c < 3) out.push(face(P, [[a + sw - 13, y + 0.4, z1], [a + sw, y + 0.4, z1 - 26], [a + sw - 9, y + 13, z1 - 22], [a + sw - 17, y + 11, z1 - 9]], 0, "red", "bad"));
+    if (last) out.push(face(P, [[a, y + 0.3, 44], [a + sw, y + 0.3, 44], [a + sw, 17, 24], [a, 17, 24]], 1, "hi", "wallp"), rod(P, 60, [a, 17, 23], [a + sw, 17, 23], 3.4, { shade: 3 })); }
+  if (o.show) { const g = `opacity:${[0, 0.35, 0.65, 1][o.show]}`; out.push(`<g style="${g}">` + [0, 1, 2].map((c) => plane(P, X + c * sw, X + (c + 1) * sw, 53, 62, y + 0.45, 1, null, "bad")).join("") + "</g>"); }
+  if (F("bleed")) out.push(face(P, arcOf(20, (q) => [34 - 18 + 13 * Math.cos(q * 6.283), y + 0.5, 86 + 8 * Math.sin(q * 6.283)]), 1, null, "stain"));
+  out.push(box(P, -88, 56, 0, 44, 24, 3, { tone: "mid", r: 2 }), face(P, [[-84, 59, 3.1], [-48, 59, 3.1], [-48, 77, 3.1], [-84, 77, 3.1]], 3, "lo", "mud"), drum(P, 40, 66, 5, 0, 30, { tone: "hi" }), drum(P, 56, 74, 5, 0, 30, { tone: "hi" }), box(P, -20, 62, 0, 30, 9, 1.6, { tone: "hi", r: 1 }), box(P, -20, 62, 1.6, 30, 4, 4, { tone: "mid", r: 1 }));
+  return out.join("");
+}
+
+/* ---------- popped screw ---------- */
+const PP = cam([[-46, 0, -6], [112, 0, -6], [-46, -40, 104], [112, -40, 104], [112, 0, 104], [-46, 0, 104]], 60, 24, 16);
+function figPop(i, o) {
+  const P = PP, U = 30, D = 40, H = 98, out = [], g = o.gap * U * 5, t = i.t * U, len = i.len * U, pushed = o.state === "popped", fixed = o.state === "fixed", head = -t, xs = pushed || fixed ? g : 0;
+  /* the sheet starts at x = -t; the stud face has shrunk back to x = g */
+  const Z = 64, Z2 = 24, cut = 0.2;
+  out.push(box(P, xs - t, -D, 0, t, D, H, { tone: "hi", r: 0 }), seg(P, [xs - t + 0.8, 0, 0], [xs - t + 0.8, 0, H], { tone: "faint" }), dots(P, Array.from({ length: 34 }, (_, k) => [xs - t + 2 + rnd(k) * (t - 4), 0, 3 + rnd(k + 8) * 92]), { size: 0.5, tone: "lo" }));
+  if (g > 0.05 && !pushed && !fixed) out.push(plane(P, 0, g, 0, H, 0.05, 1, null, "bad"));
+  out.push(box(P, g, -D, 0, 108 - g, D, H, { tone: "hi", r: 0 })); for (const x of [18, 34, 47, 63, 80, 94]) out.push(seg(P, [g + x * (1 - g / 120), 0, 0], [g + x * (1 - g / 120), 0, H], { tone: "faint" }), seg(P, [g + x, -D, H], [g + x, 0, H], { tone: "faint" }));
+  out.push(seg(P, [0, 0.1, H + 4], [0, 0.1, H], { tone: "blue" }), seg(P, [0, 0.1, 0], [0, 0.1, H], { tone: "blue", dashed: true }));
+  const screw = (x0, z, tone) => { const tip = x0 + len; out.push(face(P, [[x0, cut, z - 6], [x0 + 5, cut, z - 2.2], [tip - 7, cut, z - 2.2], [tip, cut, z], [tip - 7, cut, z + 2.2], [x0 + 5, cut, z + 2.2], [x0, cut, z + 6]], 0, tone, "ink")); for (let k = 0; k < len / 4 - 3; k++) out.push(seg(P, [x0 + 8 + k * 4, cut, z - 4], [x0 + 10 + k * 4, cut, z + 4], { tone })); };
+  /* the anchor point deep in the stud keeps the old screw where it was */
+  screw(fixed ? xs - t + 1 : head, Z, pushed ? "red" : "lit");
+  if (!pushed) out.push(face(P, [[xs - t - 1.5, cut + 0.1, Z - 9], [xs - t, cut + 0.1, Z - 9], [xs - t, cut + 0.1, Z + 9], [xs - t - 1.5, cut + 0.1, Z + 9]], 1, "mid", "mud"));
+  else for (let k = 0; k < 8; k++) out.push(face(P, [[-t - 5 - rnd(k) * 16, cut, 6 + rnd(k + 2) * 40], [-t - 2 - rnd(k) * 16, cut, 8 + rnd(k + 2) * 40], [-t - 5 - rnd(k) * 16, cut, 10 + rnd(k + 2) * 40]], 1, "red", "mud"));
+  if (fixed) { screw(xs - t + 1, Z2, "blue"); out.push(face(P, [[xs - t - 1.5, cut + 0.1, Z2 - 9], [xs - t, cut + 0.1, Z2 - 9], [xs - t, cut + 0.1, Z2 + 9], [xs - t - 1.5, cut + 0.1, Z2 + 9]], 1, "mid", "mud")); }
+  return out.join("");
+}
+
+/* ---------- patches ---------- */
+const PH = cam([...boxCorners({ x: -104, y: -26, w: 208, d: 118, r: 8 }, -13, 0), [-86, 0, 116], [86, 0, 116]], 60, 24, 12);
+function figPatch(i, o) {
+  const P = PH, X = 84, H = 110, u = 2.1, d = Math.min(i.d * u, 96), cz = 58, a = d / 2, out = [], y = 0.05, bad = o.state === "weak";
+  out.push(deck(P, { x: -104, y: -26, w: 208, d: 118, r: 8 }, 0, 8, {}), box(P, -X, -9, 0, 2 * X, 5, H, { tone: "lo", r: 0 }), box(P, -X, -4, 0, 2 * X, 4, H, { tone: "hi", r: 0 }));
+  if (d >= 6) { out.push(plane(P, -a, a, cz - a, cz + a, y, 0, "hi")); const st = i.s * u; for (let x = -st / 2 - 3 * st; x < X; x += st) { const l = Math.max(-a, x - 1.6), r = Math.min(a, x + 1.6); if (r > l) out.push(plane(P, l, r, cz - a, cz + a, y + 0.02, 2, "mid")); } }
+  else out.push(face(P, arcOf(16, (q) => [Math.max(0.9, a) * Math.cos(q * 6.283), y, cz + Math.max(0.9, a) * Math.sin(q * 6.283)]), 0, "hi", "ink"), line(P, arcOf(30, (q) => [13 * Math.cos(q * 6.283), y, cz + 13 * Math.sin(q * 6.283)]), { tone: "blue" }));
+  const patch = (g, cls = "mud") => { const b = a - g * u, py = 34; out.push(...[[-1, -1], [1, 1], [1, -1]].map(([sx, sz]) => seg(P, [sx * a, 0.2, cz + sz * a], [sx * b, py, cz + sz * b], { tone: "blue", dashed: true })), box(P, -b, py, cz - b, 2 * b, 3.4, 2 * b, { tone: bad ? "red" : "hi", r: 0, className: cls })); };
+  const tape = (h) => { for (let k = -h; k <= h + 0.1; k += 3) out.push(seg(P, [k, y + 0.2, cz - h], [k, y + 0.2, cz + h], { tone: bad ? "red" : "lo" }), seg(P, [-h, y + 0.2, cz + k], [h, y + 0.2, cz + k], { tone: bad ? "red" : "lo" })); };
+  if (i.how === "fill") { if (d >= 6) out.push(face(P, [[-a, y + 0.1, cz - a], [a, y + 0.1, cz - a], [a * 0.7, y + 0.1, cz - a * 0.5], [-a * 0.7, y + 0.1, cz - a * 0.62]], 1, "red", "mud"), face(P, [[-a * 0.5, 0.4, cz - a], [a * 0.4, 0.4, cz - a], [a * 0.2, 0.4, cz - a - 16], [-a * 0.2, 0.4, cz - a - 11]], 1, "red", "mud")); }
+  else if (i.how === "mesh") tape(Math.min(46, Math.max(9, a + 7)));
+  else if (i.how === "strips") { if (d >= 6) { const n = d > 24 ? 2 : 1; for (let k = 0; k < n; k++) out.push(plane(P, -a, a, cz + (n > 1 ? (k ? a * 0.45 : -a * 0.45) : 0) - 3.2, cz + (n > 1 ? (k ? a * 0.45 : -a * 0.45) : 0) + 3.2, y + 0.04, 1, "hi", "wood")); for (let k = 0; k < n; k++) for (const s of [-1, 1]) out.push(dots(P, [[s * (a + 4), y + 0.1, cz + (n > 1 ? (k ? a * 0.45 : -a * 0.45) : 0)]], { size: 1.3 })); } patch(1 / 8); }
+  else if (i.how === "bevel") { out.push(line(P, [[-a - 4, y, cz - a - 4], [a + 4, y, cz - a - 4], [a + 4, y, cz + a + 4], [-a - 4, y, cz + a + 4], [-a - 4, y, cz - a - 4]], { tone: "mid" })); patch(0); }
+  else { const st = 16 * u, m = Math.max(1, Math.ceil(d / st)); if (d >= 6) { for (let k = 0; k <= m; k++) { const x = -a + k * d / m; out.push(plane(P, Math.max(-a, x - 1.8), Math.min(a, x + 1.8), cz - a, cz + a, y + 0.04, 1, "hi", "wood")); } for (const s of [-1, 1]) out.push(plane(P, -a, a, cz + (s < 0 ? -a : a - 3), cz + (s < 0 ? -a + 3 : a), y + 0.05, 1, "hi", "wood")); } patch(1 / 4); }
+  if (bad) out.push(line(P, [[-a - 2, y + 0.3, cz - a - 2], [a + 2, y + 0.3, cz - a - 2], [a + 2, y + 0.3, cz + a + 2], [-a - 2, y + 0.3, cz + a + 2], [-a - 2, y + 0.3, cz - a - 2]], { tone: "red", className: "bold" }));
+  if (i.how === "strips") out.push(box(P, -70, 74, 0, Math.min(150, o.strip * u), 6, 3, { tone: "hi", r: 0, className: "brd" }));
+  out.push(pail(P, 78, 72, 0, 0.9));
+  return out.join("");
+}
+
+/* ---------- leak over a ceiling, seen from the attic ---------- */
+const PL = cam([...boxCorners({ x: -112, y: -58, w: 224, d: 128, r: 8 }, -58, -44), [-96, -50, 62], [96, -50, 40], [96, 50, 14]], 60, 30, 12);
+function figLeak(i, o) {
+  const P = PL, X = 96, Y = 48, out = [], wet = i.dry === "no", sag = (x) => i.shape === "bow" ? -9 * Math.sin(Math.PI * Math.min(1, Math.max(0, (x + 32) / 64))) ** 2 : wet ? -3 * Math.sin(Math.PI * Math.min(1, Math.max(0, (x + 32) / 64))) ** 2 : 0, t = 4;
+  out.push(deck(P, { x: -112, y: -58, w: 224, d: 128, r: 8 }, -44, 8, {}));
+  for (const x of [-92, 88]) for (const y of [-44, 40]) out.push(box(P, x, y, -44, 4, 4, 40, { tone: "lo" }));
+  if (wet || i.shape === "bow") out.push(box(P, -2, 28, -44, 4, 4, 40 + sag(0) - t, { tone: "hi", r: 0, className: "tape" }), box(P, -26, 27, sag(0) - t - 4, 52, 6, 4, { tone: "hi", r: 0, className: "tape" }));
+  const xs = arcOf(48, (q) => -X + 2 * X * q);
+  out.push(face(P, [...xs.map((x) => [x, -Y, sag(x)]), ...[...xs].reverse().map((x) => [x, Y, sag(x)])], 3, "mid"), face(P, [[X, -Y, 0], [X, Y, 0], [X, Y, -t], [X, -Y, -t]], 0, "hi"));
+  const blob = (r, dx, dy, cls, tone, k0) => face(P, arcOf(26, (q) => { const k = Math.floor(q * 26) % 26, rr = r * (0.82 + 0.3 * rnd(k + k0)); const x = dx + rr * 1.05 * Math.cos(q * 6.283), yy = Math.max(-Y, Math.min(Y, dy + rr * Math.sin(q * 6.283))); return [x, yy, sag(x) + 0.1]; }), 1, tone, cls);
+  out.push(blob(25, 0, 4, i.seal === "oil" && o.ok ? "mudcut" : "stain", "lo", 5));
+  if (wet) out.push(blob(18, 0, 6, "water", "blue", 40));
+  if (i.mold) out.push(dots(P, Array.from({ length: Math.round(i.mold * 11) }, (_, k) => { const r = Math.sqrt(i.mold / 20) * 27 * Math.sqrt(rnd(k)), g = rnd(k + 70) * 6.283, x = r * Math.cos(g); return [x, 8 + r * Math.sin(g) * 1.2, sag(x) + 0.3]; }), { size: 1.4, tone: i.mold > 9 ? "red" : "hi" }));
+  for (const x of [-X + 4, -32, 32, X - 4]) {
+    if (x > -X + 5) { const l = x === 32 ? -28 : x < 0 ? -X + 9 : 36, w = x < 0 ? 58 : 52; if (x !== 32) out.push([l, box(P, l, -Y, 0.5, w, 2 * Y - 4, 9, { tone: "mid", r: 0, className: "ins" })][1]); else if (wet) out.push(box(P, l, -Y, 0.5, 56, 26, 8, { tone: "mid", r: 0, className: "damp" })); }
+    out.push(box(P, x - 2, -Y, 0.1, 4, 2 * Y, 18, { tone: "mid", r: 0 }));
+  }
+  /* pipe over the wet bay */
+  out.push(rod(P, 60, [-60, -34, 44], [70, -34, 44], 3.4, { shade: 2 }), S(cylinder(0, -34, 5, 40, 9, P, 24), { tone: "hi" })); for (const x of [-60, 70]) out.push(rod(P, 60, [x, -34, 44], [x, -34, 20], 1.2));
+  if (i.leak === "on") out.push(dots(P, arcOf(6, (q) => [0, -33, 37 - q * 30]), { size: 2, tone: "blue" })); else out.push(L(ring(0, -34, 6.4, 45, P, 24), { tone: "blue", className: "bold" }));
+  out.push(face(P, [...xs.map((x) => [x, Y, sag(x)]), ...[...xs].reverse().map((x) => [x, Y, sag(x) - t])], 1, o.state === "bow" ? "red" : "hi"));
+  if (i.seal !== "none") out.push(S(cylinder(76, 58, 7, -44, 14, P, 28), { tone: "mid" }), S(cylinder(76, 58, 6.2, -30, 1, P, 26), { tone: "hi", className: i.seal === "oil" ? "mud" : "nap" }));
+  return out.join("");
+}
+
 const opt = (o) => Object.keys(o);
 const DEF = [
   { id: "seams", model: seamModel, fig: figSeams, book: { L: 20, H: 8, len: 16, wid: 48, lay: "stagger" },
@@ -1986,6 +2767,12 @@ const DEF = [
     inp: { len: { r: [6, 20, 1], k: 1 / 8, f: (v) => fr(v) + " in." }, cable: { r: [4, 18, 1], k: 1 / 8, f: (v) => fr(v) + " in." }, t1: { c: [0.375, 0.5, 0.625], n: 1, f: (v) => fr(v) + " in." }, t2: { c: [0, 0.5, 0.625], n: 1, f: (v) => v ? fr(v) + " in." : T.p.screws.bare }, frame: { c: 1 }, plate: { c: 1 } },
     presets: [{}, { t2: 0.625, len: 2 }, { len: 2 }, { cable: 1 }, { frame: "steel", len: 1 }],
     out: { state: (o, t) => t.st[o.state], min: (o) => fr(o.min) + " in.", pen: (o) => fr(o.pen) + " in.", miss: (o, t) => o.shield ? t.shield : o.hit ? t.hitT : fr(o.miss) + " in.", need: (o, t) => o.needPlate ? t.yes : t.no }, bad: { state: (o) => o.state !== "ok" }, words: { miss: 1 } },
+  { id: "float", own: 1, model: floatModel, fig: figFloat, book: { d: 1 / 8, how: "float", glue: "no" },
+    inp: { d: { r: [0, 16, 1], k: 1 / 64, f: (v) => v ? fr(v) + " in." : "none" }, how: { c: 1 }, glue: { c: 1 } }, presets: [{}, { how: "fixed" }, { glue: "yes" }, { d: 0 }],
+    out: { state: (o, t) => t.st[o.state], open: (o) => fr(o.open) + (o.open ? " in." : ""), bend: (o) => o.bend.toFixed(1) + "°", screws: (o) => o.screws, saved: (o) => n0(o.saved) + "%" }, bad: { state: (o) => o.state === "crack" } },
+  { id: "gable", own: 1, model: gableModel, fig: figGable, book: { A: 14, B: 18, p: 8 },
+    inp: { A: { r: [8, 16, 1], f: (v) => v + " ft" }, B: { r: [4, 44, 2], f: (v) => v + " in." }, p: { r: [3, 14, 1], f: (v) => v + " in 12" } }, presets: [{}, { p: 4 }, { p: 12 }, { A: 8, B: 10, p: 4 }],
+    out: { C: (o, t) => o.reach ? F1(o.C) + " in." : t.none, top: (o, t) => o.reach ? F1(o.top) + " in." : t.none, slope: (o) => F1(o.slope) + " in.", ang: (o) => F1(o.ang) + "°", len: (o) => o.len + " ft", peak: (o) => ftin(o.peak) }, raw: { C: (o) => o.C } },
   { id: "joint", model: jointModel, fig: figJoint, book: { b: 5 / 64, r: 0, W: 18 },
     inp: { b: { r: [0, 12, 1], k: 1 / 64, f: (v) => fr(v) + " in." }, r: { r: [0, 8, 1], k: 1 / 64, f: (v) => fr(v) + " in." }, W: { r: [6, 36, 2], f: (v) => v + " in." } },
     presets: [{ W: 12 }, {}, { b: 12 / 64, r: 8 / 64, W: 8 }, { b: 6 / 64, W: 24 }, { b: 4 / 64, r: 7 / 64, W: 12 }],
@@ -1994,6 +2781,12 @@ const DEF = [
     inp: { kind: { c: 1 }, T: { r: [35, 95, 1], f: (v) => v + " °F" }, h: { r: [1, 8, 1], f: (v) => v + " h" }, dry: { r: [12, 72, 6], f: (v) => v + " h" }, set: { r: [0.5, 6, 0.5], f: (v) => v + " h", off: (i) => i.kind !== "setting" } },
     presets: [{}, { kind: "setting" }, { kind: "setting", h: 2 }, { T: 50 }],
     out: { go: (o, t) => t.go[o.okay[2] ? 0 : o.okay[0] ? 1 : 2], second: (o, t) => o.okay[1] ? clock(o.starts[1]) : t.cold, third: (o, t) => o.okay[2] ? clock(o.starts[2]) : t.cold, sand: (o, t) => o.sand === null ? "—" : clock(o.sand), labour: (o) => o.labour + " h", air: (o, t, i) => t.air(i.T, o) }, bad: { go: (o) => !o.okay[2] }, raw: { second: (o) => o.starts[1], third: (o) => o.starts[2], sand: (o) => o.sand }, words: { go: 1, air: 1 } },
+  { id: "round", own: 1, model: roundModel, fig: figRound, book: { ang: 150, len: 12, eps: 1 / 8 },
+    inp: { ang: { r: [90, 160, 5], f: (v) => v + "°" }, len: { r: [2, 16, 1], f: (v) => v + " ft" }, eps: { r: [0, 16, 1], k: 1 / 64, f: (v) => v ? fr(v) + " in." : "none" } }, presets: [{}, { ang: 90 }, { len: 3 }, { ang: 120 }],
+    out: { round: (o, t) => t.how[o.why], wander: (o) => o.wander.toFixed(2) + " in.", tape: (o, t) => t.tp[+o.round], R: (o, t) => o.round ? F1(o.R) + " in." : t.none }, words: { round: 1, R: 1 } },
+  { id: "sand", own: 1, model: sandModel, fig: figSand, book: { h: 2 / 64, grit: 120, mud: "all", tool: "pole" },
+    inp: { h: { r: [-8, 8, 1], k: 1 / 64, f: (v) => v ? (v > 0 ? "+" : "") + fr(v) + " in." : "level" }, grit: { c: [80, 120, 150, 220], n: 1, f: (v) => "" + v, off: (i) => i.tool === "wet" || i.tool === "power" }, mud: { c: 1 }, tool: { s: 1 } }, presets: [{}, { h: 5 / 64 }, { h: -6 / 64 }, { tool: "wet" }, { tool: "power" }],
+    out: { state: (o, t) => t.st[o.state], next: (o, t) => t.nx[o.state], big: (o, t) => o.big ? t.yes : t.no, dust: (o, t) => t.ds[o.dust] }, bad: { state: (o) => !o.ok }, words: { dust: 1 } },
   { id: "finish", model: finishModel, fig: figFinish, book: { use: "flat", light: "normal", L: 54, H: 8, coats: 2, cover: 400 },
     inp: { use: { s: 1 }, light: { c: 1 }, L: { r: [8, 80, 1], f: (v) => v + " ft" }, H: { c: [8, 9, 10], n: 1, f: (v) => v + " ft" }, coats: { c: [1, 2, 3], n: 1, f: (v) => "" + v }, cover: { r: [200, 450, 10], f: (v) => v + " sq ft/gal" } },
     presets: [{}, { use: "gloss" }, { light: "harsh" }, { cover: 200 }, { use: "heavy" }],
@@ -2010,6 +2803,15 @@ const DEF = [
     inp: { wait: { r: [0, 40, 1], f: (v) => v + " min" }, h: { r: [2, 8, 1], k: 1 / 64, f: (v) => fr(v) + " in." }, dip: { r: [0, 8, 1], k: 1 / 64, f: (v) => v ? fr(v) + " in." : "flat" }, pull: { c: 1 } },
     presets: [{}, { wait: 4 }, { wait: 32 }, { dip: 6 / 64 }],
     out: { state: (o, t) => t.st[o.state], hit: (o) => n0(o.hit) + "%", knife: (o) => o.knife.toFixed(3) + " in.", reach: (o) => o.reach.toFixed(3) + " in." }, bad: { state: (o) => !o.ok } },
+  { id: "trowel", own: 1, model: trowelModel, fig: figTrowel, book: { kind: "swirl", wait: 10, t: 1 / 8, area: 100 },
+    inp: { kind: { c: 1 }, wait: { r: [0, 30, 1], f: (v) => v + " min" }, t: { r: [2, 12, 1], k: 1 / 64, f: (v) => fr(v) + " in." }, area: { r: [50, 400, 10], f: (v) => v + " sq ft" } }, presets: [{}, { wait: 3 }, { wait: 24 }, { kind: "stipple", t: 1 / 16 }, { kind: "trowel", wait: 0, t: 1 / 16 }],
+    out: { state: (o, t) => t.st[o.state], gal: (o) => F1(o.gal) + " gal", pails: (o) => o.pails }, bad: { state: (o) => !o.ok } },
+  { id: "veneer", own: 1, model: veneerModel, fig: figVeneer, book: { sys: "one", base: "blue", stop: "whole", area: 200 },
+    inp: { sys: { c: 1 }, base: { c: 1 }, stop: { s: 1 }, area: { r: [100, 600, 20], f: (v) => v + " sq ft" } }, presets: [{}, { sys: "two" }, { base: "gray" }, { stop: "feather" }],
+    out: { state: (o, t) => t.st[o.state], thick: (o) => fr(o.lo) + " to " + fr(o.hi) + " in.", gal: (o) => F1(o.galLo) + " to " + F1(o.galHi) + " gal", wait: (o, t) => o.two ? t.hr : t.nowait, time: (o, t) => t.day, sand: (o, t) => t.nosand }, bad: { state: (o) => o.state !== "ok" }, raw: { gal: (o) => o.galHi }, words: { wait: 1 } },
+  { id: "paper", model: paperModel, fig: figPaper, book: { cover: "reg", coats: 3, sand: "yes", prep: "size", stain: "none" },
+    inp: { cover: { s: 1 }, coats: { c: [1, 2, 3], n: 1, f: (v) => "" + v }, sand: { c: 1 }, prep: { s: 1 }, stain: { c: 1 } }, presets: [{}, { prep: "bare" }, { cover: "thin", coats: 2 }, { stain: "open" }],
+    out: { verdict: (o, t) => o.ok ? t.good : o.faults.map((x) => t.f[x]).join("; "), show: (o, t) => t.sh[o.show], left: (o) => o.faults.length }, bad: { verdict: (o) => !o.ok }, words: { show: 1 } },
   { id: "old", model: oldModel, fig: figOld, book: { year: 1995, job: "paint", tool: "spray", paint: "latex", hours: 24, soak: 20 },
     inp: { year: { r: [1950, 2020, 1], f: (v) => "" + v }, job: { c: 1 }, tool: { s: 1, off: (i) => i.job === "scrape" }, paint: { c: 1, off: (i) => i.job === "scrape" }, hours: { r: [0, 48, 4], f: (v) => v + " h", off: (i) => i.job === "scrape" }, soak: { r: [0, 40, 5], f: (v) => v + " min", off: (i) => i.job !== "scrape" } },
     presets: [{}, { tool: "long" }, { tool: "long", paint: "oil" }, { job: "scrape" }, { job: "scrape", year: 1972 }],
@@ -2018,11 +2820,40 @@ const DEF = [
     inp: { R: { r: [10, 72, 1], f: (v) => v + " in." }, s: { r: [4, 16, 1], f: (v) => v + " in." }, side: { c: 1 }, wet: { c: 1 }, kind: { c: 1 } },
     presets: [{}, { R: 15, s: 6, wet: "wet" }, { R: 18 }, { s: 16 }],
     out: { ok: (o, t) => t.v(o), lim: (o) => o.lim + " in.", studMax: (o) => o.studMax + " in.", strain: (o) => o.strain.toFixed(2) + "%", flat: (o) => o.flat.toFixed(2) + " in.", studs: (o) => o.studs, water: (o) => o.water ? o.water + " oz" : "none" }, bad: { ok: (o) => !o.ok }, raw: { ok: (o) => +o.ok } },
+  { id: "arch", own: 1, model: archModel, fig: figArch, book: { w: 48, rise: 1, kind: "flex" },
+    inp: { w: { r: [24, 72, 2], f: (v) => v + " in." }, rise: { c: [1, 0.5, 0.3], n: 1, f: (v) => T.p.arch.shapes[v] }, kind: { c: 1 } }, presets: [{}, { kind: "half" }, { rise: 0.3 }, { w: 30 }],
+    out: { state: (o, t) => t.st[o.state], R: (o) => F1(o.R) + " in.", arc: (o) => F1(o.arc) + " in.", cuts: (o, t) => o.cuts || t.none, open: (o, t) => o.cuts ? o.open.toFixed(3) + " in." : t.none, bead: (o) => F1(o.bead) + " in., in 2 pieces", staples: (o) => o.staples }, bad: { state: (o) => !o.ok }, words: { cuts: 1, open: 1 } },
+  { id: "dome", own: 1, model: domeModel, fig: figDome, book: { D: 36, f: 2.5, s: 16, pos: "on" },
+    inp: { D: { r: [12, 60, 1], f: (v) => v + " in." }, f: { r: [1, 4, 0.5], f: (v) => fr(v) + " in." }, s: { c: [16, 24], n: 1, f: (v) => v + " in." }, pos: { c: 1 } }, presets: [{}, { pos: "mid" }, { D: 60 }, { D: 14, pos: "mid" }],
+    out: { cut: (o) => o.cut, state: (o, t) => t.st[o.state], hole: (o) => F1(o.hole) + " in.", lap: (o) => fr(o.lap) + " in." }, bad: { state: (o) => o.cut > 0 } },
+  { id: "soffit", own: 1, model: soffitModel, fig: figSoffit, book: { cab: 12, ext: 2, drop: 12, L: 10, light: "none", dir: "perp" },
+    inp: { cab: { r: [12, 24, 2], f: (v) => v + " in." }, ext: { r: [0, 14, 1], f: (v) => v + " in." }, drop: { r: [8, 24, 1], f: (v) => v + " in." }, L: { r: [4, 16, 1], f: (v) => v + " ft" }, light: { c: 1 }, dir: { c: 1 } }, presets: [{}, { light: "cans" }, { light: "cans", ext: 8 }, { dir: "par" }],
+    out: { state: (o, t) => t.st[o.state], w: (o) => o.w + " in.", frame: (o) => fr(o.frame) + " in.", bars: (o) => o.bars, block: (o, t) => o.block ? t.pieces(o.block) : t.noblock, area: (o) => F1(o.area) + " sq ft", bead: (o) => o.bead + " ft" }, bad: { state: (o) => o.state !== "ok" }, words: { block: 1 } },
   { id: "sound", model: soundModel, fig: figSound, book: { wall: "plain", gap: 0, src: 75 },
     inp: { wall: { s: 1 }, gap: { r: [0, 20, 0.5], f: (v) => v + " sq in." }, src: { r: [50, 100, 5], f: (v) => v + " dB" } },
     presets: [{}, { gap: 9.5 }, { wall: "chan" }, { wall: "chan", gap: 9.5 }, { wall: "both" }],
     out: { stc: (o) => "STC " + o.stc.toFixed(0), rated: (o) => "STC " + o.rated, hear: (o, t) => t.h[o.speech], rooms: (o, t) => t.r[o.rooms], through: (o) => n0(o.through) + " dB", loud: (o) => n0(o.loud) + "%" }, words: { hear: 1, rooms: 1 } },
+  { id: "cement", model: cementModel, fig: figCement, book: { board: "cement", barrier: "yes", where: "wall", s: 16, sp: 8, gap: 1 / 4 },
+    inp: { board: { s: 1 }, barrier: { c: 1 }, where: { c: 1 }, s: { c: [16, 24], n: 1, f: (v) => v + " in." }, sp: { r: [4, 16, 1], f: (v) => v + " in." }, gap: { r: [0, 8, 1], k: 1 / 16, f: (v) => v ? fr(v) + " in." : "none", off: (i) => i.where === "ceil" } }, presets: [{}, { barrier: "no" }, { board: "green" }, { s: 24 }, { gap: 0 }],
+    out: { verdict: (o, t) => o.ok ? t.good : o.faults.map((x) => t.f[x]).join("; "), wets: (o, t) => o.wets ? t.yes : t.no, max: (o) => o.max + " in.", screws: (o) => o.screws }, bad: { verdict: (o) => !o.ok, wets: (o) => o.wets } },
+  { id: "garage", model: garageModel, fig: figGarage, book: { type: "att", g: 3, above: "no", H: 10, L: 22 },
+    inp: { type: { c: 1 }, g: { r: [1, 10, 1], f: (v) => v + " ft", off: (i) => i.type === "att" }, above: { c: 1 }, H: { r: [8, 12, 1], f: (v) => v + " ft" }, L: { r: [12, 30, 2], f: (v) => v + " ft" } }, presets: [{}, { above: "yes" }, { type: "det" }, { type: "det", g: 8 }],
+    out: { need: (o, t) => t.nd[+o.need], ceil: (o, t) => t.cl[+o.ceil], up: (o, t) => t.uw[+o.up], sheets: (o) => o.sheets, seams: (o) => F1(o.seams) + " ft", butts: (o) => o.butts } },
+  { id: "basement", own: 1, model: basementModel, fig: figBasement, book: { wet: "no", sys: "stud", ins: "foam", gap: 0.5, vb: "no" },
+    inp: { wet: { c: 1 }, sys: { c: 1 }, ins: { s: 1 }, gap: { r: [0, 8, 1], k: 1 / 4, f: (v) => v ? fr(v) + " in." : "none", off: (i) => i.sys === "furr" }, vb: { c: 1 } }, presets: [{}, { sys: "furr", ins: "none" }, { wet: "yes" }, { ins: "batt" }, { vb: "yes" }],
+    out: { state: (o, t) => t.st[o.state], depth: (o) => fr(o.depth) + " in.", lost: (o) => n0(o.lost) + " sq ft" }, bad: { state: (o) => !o.ok } },
+  { id: "pop", own: 1, model: popModel, fig: figPop, book: { len: 1.25, t: 0.5, shr: 3, now: "rest" },
+    inp: { len: { r: [8, 20, 1], k: 1 / 8, f: (v) => fr(v) + " in." }, t: { c: [0.375, 0.5, 0.625], n: 1, f: (v) => fr(v) + " in." }, shr: { r: [0, 8, 0.5], f: (v) => v + "%" }, now: { c: 1 } }, presets: [{}, { len: 2 }, { now: "push" }, { now: "fixed" }, { shr: 0 }],
+    out: { state: (o, t) => t.st[o.state], gap: (o) => o.gap.toFixed(3) + " in.", pen: (o) => fr(o.pen) + " in." }, bad: { state: (o) => o.state === "popped" || o.state === "loose" } },
+  { id: "patch", own: 1, model: patchModel, fig: figPatch, book: { d: 2.5, s: 16, how: "mesh" },
+    inp: { d: { r: [1, 160, 1], k: 1 / 4, f: (v) => fr(v) + " in." }, s: { c: [16, 24], n: 1, f: (v) => v + " in." }, how: { s: 1 } }, presets: [{}, { d: 0.25, how: "fill" }, { d: 8, how: "strips" }, { d: 8 }, { d: 36, how: "frame" }],
+    out: { state: (o, t) => t.st[o.state], strip: (o, t) => o.strip ? fr(o.strip) + " in." : t.none, piece: (o, t) => o.piece ? fr(o.piece) + " in." : t.none, coats: (o) => o.coats }, bad: { state: (o) => o.state === "weak" }, words: { strip: 1, piece: 1 } },
+  { id: "leak", model: leakModel, fig: figLeak, book: { leak: "off", dry: "yes", shape: "flat", mold: 1, seal: "oil" },
+    inp: { leak: { c: 1 }, dry: { c: 1 }, shape: { c: 1 }, mold: { r: [0, 20, 1], f: (v) => v + " sq ft" }, seal: { c: 1 } }, presets: [{}, { leak: "on", dry: "no", seal: "none" }, { seal: "latex" }, { mold: 14 }, { shape: "bow", seal: "none" }],
+    out: { state: (o, t) => t.st[o.state], next: (o, t) => t.nx[o.state], mold: (o, t, i) => t.md(i.mold) }, bad: { state: (o) => !o.ok } },
 ];
+const TABS = { hang: ["seams", "room", "ceiling", "screws", "float", "gable"], tape: ["joint", "coats", "round", "sand"], paint: ["finish", "paint", "spray", "knock", "trowel", "veneer", "paper", "old"], jobs: ["curve", "arch", "dome", "soffit", "sound", "cement", "garage", "basement"], fix: ["pop", "patch", "leak"], books: [] };
+const tabOf = (id) => id in TABS ? id : Object.keys(TABS).find((k) => TABS[k].includes(id));
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
@@ -2040,18 +2871,25 @@ const quiz = (id, q, o) => `<fieldset class="quiz" data-q="${id}"><legend>${q}</
 function section(p, n) {
   const t = T.p[p.id], nx = DEF[n + 1];
   return `<section id="${p.id}" class="prob"><div class="in">
-  <header><h2>${t.name}</h2><p class="ref">${t.ref}</p></header>
+  <header><h2>${t.name}</h2><p class="ref">${t.ref}. <a href="#books">${T.toBooks}</a></p></header>
   <div class="intro"><p class="story">${t.story}</p><div class="pre">${quiz("p", t.ask, t.opts)}</div></div>
   <div class="bench"><div class="stage"><svg class="iso-svg" viewBox="0 0 ${VW} ${VH}" role="img" aria-label="${esc(t.name)}"></svg><p class="note">${t.note}</p></div>
     <div class="panel"><div class="presets" role="group" aria-label="${T.presets}">${t.presets.map((x, k) => `<button type="button" data-pre="${k}">${x}</button>`).join("")}</div>
       ${opt(p.inp).map((k) => control(p, t, k)).join("")}
-      <div class="acts"><button type="button" data-act="reset">${T.reset}</button><button type="button" data-act="peek" aria-pressed="false">${T.bookSetup}</button></div></div>
+      <div class="acts"><button type="button" data-act="reset">${p.own ? T.resetOwn : T.reset}</button><button type="button" data-act="peek" aria-pressed="false">${p.own ? T.ownSetup : T.bookSetup}</button></div></div>
     <p class="cause" aria-live="polite"></p>
-    <table class="res"><thead><tr><th scope="col">${T.result}</th><th scope="col">${T.now}</th><th scope="col">${T.book}</th></tr></thead><tbody>${opt(p.out).map((k) => `<tr data-o="${k}"><th scope="row">${t.out[k]}</th><td class="n"></td><td class="b"></td></tr>`).join("")}</tbody></table></div>
+    <table class="res"><thead><tr><th scope="col">${T.result}</th><th scope="col">${T.now}</th><th scope="col">${p.own ? T.own : T.book}</th></tr></thead><tbody>${opt(p.out).map((k) => `<tr data-o="${k}"><th scope="row">${t.out[k]}</th><td class="n"></td><td class="b"></td></tr>`).join("")}</tbody></table></div>
   <div class="learn"><div><h3>${T.theory}</h3>${t.theory.map((x) => `<p>${x}</p>`).join("")}<p class="eq">${t.eq}</p><dl>${t.sym.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl><p class="lim">${t.lim}</p>${t.two ? `<h3 class="oth">${t.twoT || T.other}</h3><p>${t.two}</p>` : ""}</div>
     <div><h3>${T.worked}</h3><ol class="steps"></ol><h3>${T.check}</h3>${quiz("c", t.q, t.qo)}</div></div>
   <p class="recap">${t.recap}${nx ? ` <a href="#${nx.id}">${T.p[nx.id].name}</a>` : ""}</p>
   </div></section>`;
+}
+function booksPage() {
+  const B = T.books, pg = (x) => x || "–";
+  return `<div class="in books"><h2>${B.title}</h2><p class="story">${B.intro}</p>
+  <div class="vols">${B.list.map((b) => `<article><h3>${b.name}</h3><dl class="cite">${opt(b.cite).map((k) => `<div><dt>${k}</dt><dd>${b.cite[k]}</dd><button type="button" data-copy aria-label="${T.copy} ${k}, ${esc(b.short)}">${T.copy}</button></div>`).join("")}</dl><dl class="facts">${b.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl><p class="lim">${b.say}</p></article>`).join("")}</div>
+  <h3>${B.whereT}</h3><table class="cov"><thead><tr>${B.cols.map((c) => `<th scope="col">${c}</th>`).join("")}</tr></thead><tbody>${DEF.map((p, n) => `<tr><th scope="row"><a href="#${p.id}">${n + 1}. ${T.p[p.id].name}</a></th><td>${pg(T.cites[p.id][0])}</td><td>${pg(T.cites[p.id][1])}</td></tr>`).join("")}</tbody></table>
+  <div class="ends"><div><h3>${T.mismatchT}</h3><ul>${T.mismatch.map((x) => `<li>${x}</li>`).join("")}</ul></div><div><h3>${B.addT}</h3><ul>${B.add.map((x) => `<li>${x}</li>`).join("")}</ul></div></div></div>`;
 }
 function wire(p) {
   const el = document.getElementById(p.id), t = T.p[p.id], svg = $("svg", el);
@@ -2061,7 +2899,7 @@ function wire(p) {
   const draw = (i) => { svg.innerHTML = p.fig(i, p.model(i)); };
   const animate = () => {
     cancelAnimationFrame(raf);
-    const target = peek ? p.book : st, from = { ...shown }, t0 = performance.now(), nums = opt(p.inp).filter((k) => typeof target[k] === "number" && !p.inp[k].c && p.glide !== false && ["joint", "coats", "curve", "screws", "sound", "knock"].includes(p.id));
+    const target = peek ? p.book : st, from = { ...shown }, t0 = performance.now(), nums = opt(p.inp).filter((k) => typeof target[k] === "number" && !p.inp[k].c && p.glide !== false && ["joint", "coats", "curve", "screws", "sound", "knock", "float", "round", "sand", "pop"].includes(p.id));
     const step = (now) => {
       const q = calm.matches ? 1 : Math.min(1, Math.max(0, (now - t0) / 240)), e = 1 - (1 - q) ** 3;
       shown = { ...target }; for (const k of nums) shown[k] = q === 1 ? target[k] : from[k] + (target[k] - from[k]) * e;
@@ -2104,7 +2942,7 @@ function wire(p) {
     $(".steps", el).innerHTML = t.steps(st, o).map((x) => `<li>${x}</li>`).join("");
     svg.setAttribute("aria-label", t.name + ". " + opt(p.out).map((k) => t.out[k] + ": " + p.out[k](o, t, st)).join("; ") + ".");
     $$("[data-pre]", el).forEach((b, k) => b.setAttribute("aria-pressed", String(JSON.stringify({ ...p.book, ...p.presets[k] }) === JSON.stringify({ ...p.book, ...st }))));
-    const pk = $("[data-act=peek]", el); pk.setAttribute("aria-pressed", String(peek)); pk.textContent = peek ? T.mySetup : T.bookSetup; $(".stage", el).classList.toggle("peek", peek);
+    const pk = $("[data-act=peek]", el); pk.setAttribute("aria-pressed", String(peek)); pk.textContent = peek ? T.mySetup : p.own ? T.ownSetup : T.bookSetup; $(".stage", el).classList.toggle("peek", peek);
     animate();
   };
   const set = (k, v) => { if (last !== k) { snap = { ...st }; last = k; } st[k] = v; peek = false; paint(); };
@@ -2131,11 +2969,25 @@ function wire(p) {
 function boot(d = {}) {
   Object.assign(state, d.state || {});
   $("#lede").textContent = T.lede; $("h1").textContent = T.title;
-  $("#nav").innerHTML = DEF.map((p, k) => `<a href="#${p.id}"><b>${k + 1}</b><span>${T.p[p.id].nav}</span></a>`).join("");
-  $("#main").innerHTML = DEF.map(section).join("");
-  $("#end").innerHTML = `<div class="in ends"><div><h2>${T.safetyT}</h2><ul>${T.safety.map((x) => `<li>${x}</li>`).join("")}</ul></div><div><h2>${T.coverT}</h2><table class="cov"><tbody>${T.cover.map((r) => `<tr><th scope="row">${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</tbody></table><h3>${T.leftT}</h3><p>${T.left}</p><h3>${T.mismatchT}</h3><ul>${T.mismatch.map((x) => `<li>${x}</li>`).join("")}</ul></div></div>`;
+  const keys = opt(TABS), num = (id) => DEF.findIndex((p) => p.id === id) + 1;
+  $("#tabs").innerHTML = keys.map((k) => `<button type="button" role="tab" id="tab-${k}" aria-controls="part-${k}" data-tab="${k}">${T.tabs[k]}</button>`).join("");
+  $("#main").innerHTML = keys.map((k, n) => `<div role="tabpanel" id="part-${k}" aria-labelledby="tab-${k}" hidden>${k === "books" ? booksPage() : TABS[k].map((id) => section(DEF[num(id) - 1], num(id) - 1)).join("")}${keys[n + 1] ? `<p class="in onward"><a href="#${keys[n + 1]}">${T.tabNext}: ${T.tabs[keys[n + 1]]}</a></p>` : ""}</div>`).join("");
+  $("#end").innerHTML = `<div class="in"><h2>${T.safetyT}</h2><ul>${T.safety.map((x) => `<li>${x}</li>`).join("")}</ul></div>`;
+  const show = (k) => {
+    keys.forEach((q) => { const on = q === k, b = $("#tab-" + q); b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; $("#part-" + q).hidden = !on; });
+    $("#nav").hidden = !TABS[k].length; $("#nav").innerHTML = TABS[k].map((id) => `<a href="#${id}"><b>${num(id)}</b><span>${T.p[id].nav}</span></a>`).join(""); $("#nav").scrollLeft = 0; state.tab = k;
+  };
+  const go = (id, jump) => { const k = tabOf(id); if (!k) return false; if (state.tab !== k || $("#part-" + k).hidden) show(k); if (jump) (id === k ? $("#tabs") : document.getElementById(id)).scrollIntoView(); return true; };
+  $("#tabs").addEventListener("click", (e) => { const k = e.target.closest("button")?.dataset.tab; if (k) show(k); });
+  $("#tabs").addEventListener("keydown", (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); const k = keys[(keys.indexOf(state.tab) + d + keys.length) % keys.length]; show(k); $("#tab-" + k).focus(); });
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest('a[href^="#"]'); if (a && go(a.getAttribute("href").slice(1), true)) { e.preventDefault(); try { history.replaceState(null, "", a.getAttribute("href")); } catch {} return; }
+    const c = e.target.closest("[data-copy]"); if (!c) return; const text = c.closest("div").querySelector("dd").textContent, say = (x) => { c.textContent = x; setTimeout(() => { c.textContent = T.copy; }, 1600); };
+    const pick = () => { const r = document.createRange(); r.selectNodeContents(c.closest("div").querySelector("dd")); const g = getSelection(); g.removeAllRanges(); g.addRange(r); say(T.copyFail); };
+    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(() => say(T.copied), pick); else pick();
+  });
   DEF.forEach(wire);
-  if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  const h = location.hash.slice(1); if (!(h && go(h, true))) show(TABS[state.tab] ? state.tab : "hang");
 }
 const root = document.documentElement, dark = matchMedia("(prefers-color-scheme: dark)");
 const theme = () => document.body.setAttribute("data-theme", root.dataset.theme || (dark.matches ? "dark" : "light"));
