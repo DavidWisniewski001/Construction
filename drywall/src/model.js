@@ -59,8 +59,8 @@ const houseTotal = () => HOUSE.reduce((s, [l, n]) => s + l * 4 * n, 0);
 
 /* 3. Ceiling sheet, 4 by 12 ft. Table limits from the book; the sag index is added. */
 const BOARDS = {
-  r38: { t: 3 / 8, flat: 16, tex: 0, par: 16 }, r12: { t: 1 / 2, flat: 24, tex: 16, par: 16 }, r58: { t: 5 / 8, flat: 24, tex: 16, par: 16 },
-  hs12: { t: 1 / 2, flat: 24, tex: 24, par: 16 }, mr12: { t: 1 / 2, flat: 12, tex: 12, par: 12 }, fr58: { t: 5 / 8, flat: 24, tex: 16, par: 16 } };
+  r38: { t: 3 / 8, flat: 16, tex: 0, par: 16 }, r12: { t: 1 / 2, flat: 24, tex: 16, par: 16 }, r58: { t: 5 / 8, flat: 24, tex: 24, par: 16 },
+  hs12: { t: 1 / 2, flat: 24, tex: 24, par: 16 }, mr12: { t: 1 / 2, flat: 12, tex: 12, par: 12 }, fr58: { t: 5 / 8, flat: 24, tex: 24, par: 16 } };
 function ceilingModel({ board, s, dir, tex }) {
   const b = BOARDS[board], limit = Math.min(b.flat, tex === "yes" ? b.tex : 99, dir === "par" ? (tex === "yes" ? 0 : b.par) : 99);
   const gap = board === "fr58" ? 8 : s >= 24 ? 10 : 12;
@@ -128,7 +128,7 @@ function soundModel({ wall, gap, src }) {
   const w = WALLS[wall], f = gap / (96 * 144), stc = -10 * Math.log10((1 - f) * 10 ** (-w.stc / 10) + f);
   const r = Math.round(stc);
   return { rated: w.stc, stc, lost: w.stc - stc, through: Math.max(0, src - stc), loud: 100 * 2 ** (-(stc - 35) / 10), f,
-    speech: r >= 50 ? 3 : r >= 42 ? 2 : r > 35 ? 1 : 0, rooms: r >= 60 ? 3 : r >= 40 ? 2 : r >= 35 ? 1 : 0 };
+    speech: r >= 50 ? 3 : r >= 42 ? 2 : r > 35 ? 1 : 0, homes: r >= 50, rooms: r >= 60 ? 3 : r >= 40 ? 2 : r >= 35 ? 1 : 0 };
 }
 
 /* 10. Rolling paint on a taped wall. Times use added work rates: 3 ft/min of brushing, 25 sq ft/min of rolling. */

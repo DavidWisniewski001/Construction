@@ -19,6 +19,7 @@ ${R('src/model-more.js','utf8')}
 /* END MODELS */
 ${R('src/strings.js','utf8')}
 ${R('src/strings-more.js','utf8')}
+${R('src/strings-code.js','utf8')}
 ${R('src/figs.js','utf8')}
 ${R('src/figs-more.js','utf8')}
 ${R('src/app.js','utf8')}

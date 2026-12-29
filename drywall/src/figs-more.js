@@ -343,7 +343,7 @@ function figLeak(i, o) {
   const blob = (r, dx, dy, cls, tone, k0) => face(P, arcOf(26, (q) => { const k = Math.floor(q * 26) % 26, rr = r * (0.82 + 0.3 * rnd(k + k0)); const x = dx + rr * 1.05 * Math.cos(q * 6.283), yy = Math.max(-Y, Math.min(Y, dy + rr * Math.sin(q * 6.283))); return [x, yy, sag(x) + 0.1]; }), 1, tone, cls);
   out.push(blob(25, 0, 4, i.seal === "oil" && o.ok ? "mudcut" : "stain", "lo", 5));
   if (wet) out.push(blob(18, 0, 6, "water", "blue", 40));
-  if (i.mold) out.push(dots(P, Array.from({ length: Math.round(i.mold * 11) }, (_, k) => { const r = Math.sqrt(i.mold / 20) * 27 * Math.sqrt(rnd(k)), g = rnd(k + 70) * 6.283, x = r * Math.cos(g); return [x, 8 + r * Math.sin(g) * 1.2, sag(x) + 0.3]; }), { size: 1.4, tone: i.mold > 9 ? "red" : "hi" }));
+  if (i.mold) out.push(dots(P, Array.from({ length: Math.round(i.mold * 11) }, (_, k) => { const r = Math.sqrt(i.mold / 20) * 27 * Math.sqrt(rnd(k)), g = rnd(k + 70) * 6.283, x = r * Math.cos(g); return [x, 8 + r * Math.sin(g) * 1.2, sag(x) + 0.3]; }), { size: 1.4, tone: i.mold >= 10 ? "red" : "hi" }));
   for (const x of [-X + 4, -32, 32, X - 4]) {
     if (x > -X + 5) { const l = x === 32 ? -28 : x < 0 ? -X + 9 : 36, w = x < 0 ? 58 : 52; if (x !== 32) out.push([l, box(P, l, -Y, 0.5, w, 2 * Y - 4, 9, { tone: "mid", r: 0, className: "ins" })][1]); else if (wet) out.push(box(P, l, -Y, 0.5, 56, 26, 8, { tone: "mid", r: 0, className: "damp" })); }
     out.push(box(P, x - 2, -Y, 0.1, 4, 2 * Y, 18, { tone: "mid", r: 0 }));

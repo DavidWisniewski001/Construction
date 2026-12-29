@@ -41,7 +41,7 @@ function cementModel({ board, barrier, s, where, sp, gap }) {
   return { faults: f, ok: !f.length, max, rows, studs, screws: rows * studs, wets: board === "green" || (board !== "dens" && barrier === "no") };
 }
 function garageModel({ type, g, above, H, L }) {
-  const need = type === "att" || g <= 3, up = H > 9, rows = Math.ceil(H / 4 - EPS), pcs = Math.ceil(L / 16 - EPS);
+  const need = type === "att" || g < 3, up = H > 9, rows = Math.ceil(H / 4 - EPS), pcs = Math.ceil(L / 16 - EPS);
   return { need, up, ceil: above === "yes", seams: up ? (Math.ceil(L / 4 - EPS) - 1) * H : (rows - 1) * L, butts: up ? 0 : rows * (pcs - 1), sheets: up ? Math.ceil(L / 4 - EPS) : rows * pcs, flatButts: rows * (pcs - 1), rows };
 }
 function basementModel({ wet, sys, ins, gap, vb }) {
@@ -73,6 +73,6 @@ function patchModel({ d, s, how }) {
   return { need, state: r < need ? "weak" : r > need ? "over" : "ok", strip: how === "strips" ? d + 6 : 0, piece: how === "strips" ? d - 1 / 8 : how === "frame" ? d - 1 / 4 : how === "bevel" ? d : 0, coats: how === "frame" ? 4 : 3, bay: s - 1.5 };
 }
 function leakModel({ leak, dry, shape, mold, seal }) {
-  const state = leak === "on" ? "leak" : mold > 9 ? "mold" : dry === "no" ? "wet" : shape === "bow" ? "bow" : seal !== "oil" ? "bleed" : "ok";
+  const state = leak === "on" ? "leak" : mold >= 10 ? "mold" : dry === "no" ? "wet" : shape === "bow" ? "bow" : seal !== "oil" ? "bleed" : "ok";
   return { state, ok: state === "ok", step: { leak: 1, mold: 2, wet: 3, bow: 4, bleed: 5, ok: 6 }[state] };
 }

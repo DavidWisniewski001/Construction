@@ -13,7 +13,7 @@ eq(M.roomModel({L:184,W:136,span:'L'}).ceil,{len:16,n:3},'p15 three 16s');
 eq(M.houseTotal(),9128,'p15 house');eq(1984*3.5+112*10+700,8764,'p18 rough');
 eq(M.roomModel({L:144,W:144,span:'W'}).premix,5,'p35: 5 gal tapes 12x12',1.1);
 eq(M.ceilingModel({board:'r12',s:24,dir:'perp',tex:'no'}).ok,true,'half 24');eq(M.ceilingModel({board:'r12',s:24,dir:'perp',tex:'yes'}).limit,16,'textured');eq(M.ceilingModel({board:'r58',s:24,dir:'par',tex:'no'}).limit,16,'parallel');
-eq(M.ceilingModel({board:'hs12',s:24,dir:'perp',tex:'yes'}).ok,true,'p9 hs');eq(M.ceilingModel({board:'mr12',s:16,dir:'perp',tex:'no'}).ok,false,'p5 MR');
+eq(M.ceilingModel({board:'r58',s:24,dir:'perp',tex:'yes'}).ok,true,'R702.3.5 note d');eq(M.ceilingModel({board:'fr58',s:24,dir:'perp',tex:'yes'}).ok,true,'R702.3.5 note d');eq([M.soundModel({wall:'stag',gap:0,src:75}).homes,M.soundModel({wall:'steel2',gap:0,src:75}).homes],[true,false],'IBC STC 50');eq(M.ceilingModel({board:'hs12',s:24,dir:'perp',tex:'yes'}).ok,true,'p9 hs');eq(M.ceilingModel({board:'mr12',s:16,dir:'perp',tex:'no'}).ok,false,'p5 MR');
 eq(M.ceilingModel({board:'r12',s:16,dir:'perp',tex:'no'}).gap,12,'p48');eq(M.ceilingModel({board:'r12',s:24,dir:'perp',tex:'no'}).gap,10,'p48');eq(M.ceilingModel({board:'fr58',s:16,dir:'perp',tex:'no'}).gap,8,'p105');
 eq(M.ceilingModel({board:'r12',s:16,dir:'perp',tex:'no'}).screws/48*1000,1000,'p38 ~1000 per 1000',60);
 eq(M.jointModel({b:3/16,r:1/8,W:8}).crown,1/16,'p67 first coat');eq(M.jointModel({b:5/64,r:0,W:12}).state,'crown','12');eq(M.jointModel({b:5/64,r:0,W:18}).state,'ok','p77 three knives');eq(M.jointModel({b:6/64,r:0,W:24}).state,'ok','p77 four knives');

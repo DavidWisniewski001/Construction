@@ -1,6 +1,6 @@
 # Drywall
 
-An interactive lesson with 29 problems from two books, in five parts, plus a tab with full citations. Open `index.html` in a browser. It is one file and works offline.
+An interactive lesson with 29 problems from two books, in five parts, plus tabs for current code and full citations. Open `index.html` in a browser. It is one file and works offline.
 
 - **Ferguson:** Myron Ferguson, *Drywall: Professional Techniques for Walls & Ceilings* (Taunton Press, 1996), ISBN 1-56158-133-X
 - **B&D:** Black & Decker, *Working with Drywall: Hanging & Finishing Drywall the Professional Way* (Creative Publishing International, 2009), ISBN 978-1-58923-477-2
@@ -41,11 +41,11 @@ The books disagree in places. The “Books used” tab lists where.
 
 Not covered on their own: decorative ceiling tiers, plaster-and-lath repair, profiled panels and acoustic tile.
 
-The lesson is for learning. The books are from the mid-1990s and 2009, so check current code and the panel maker's data sheet before a job. Anything added to the books is labelled in the lesson.
+The lesson is for learning. The “Current code” tab compares the books with the Residential Code of Ohio (2019 edition, on the 2018 IRC), the NEC and EPA guidance, checked December 2026. Three limits in the lesson follow current rules instead of the books: ⅝ in. textured ceilings at 24 in., detached garages at less than 3 ft, and mold at 10 sq ft. Local rules come first. Anything else added to the books is labelled.
 
 ## Change it
 
-- `src/strings.js`, `src/strings-more.js`: every word on the page
+- `src/strings.js`, `src/strings-more.js`, `src/strings-code.js`: every word on the page
 - `src/model.js`, `src/model-more.js`: the math, with no drawing code
 - `src/figs.js`, `src/figs-more.js`: the figures
 - `src/app.js`, `src/style.css`: controls and layout

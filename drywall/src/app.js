@@ -81,13 +81,13 @@ const DEF = [
   { id: "sound", model: soundModel, fig: figSound, book: { wall: "plain", gap: 0, src: 75 },
     inp: { wall: { s: 1 }, gap: { r: [0, 20, 0.5], f: (v) => v + " sq in." }, src: { r: [50, 100, 5], f: (v) => v + " dB" } },
     presets: [{}, { gap: 9.5 }, { wall: "chan" }, { wall: "chan", gap: 9.5 }, { wall: "both" }],
-    out: { stc: (o) => "STC " + o.stc.toFixed(0), rated: (o) => "STC " + o.rated, hear: (o, t) => t.h[o.speech], rooms: (o, t) => t.r[o.rooms], through: (o) => n0(o.through) + " dB", loud: (o) => n0(o.loud) + "%" }, words: { hear: 1, rooms: 1 } },
+    out: { stc: (o) => "STC " + o.stc.toFixed(0), rated: (o) => "STC " + o.rated, hear: (o, t) => t.h[o.speech], rooms: (o, t) => t.r[o.rooms], homes: (o, t) => t.hm[+o.homes], through: (o) => n0(o.through) + " dB", loud: (o) => n0(o.loud) + "%" }, words: { hear: 1, rooms: 1 } },
   { id: "cement", model: cementModel, fig: figCement, book: { board: "cement", barrier: "yes", where: "wall", s: 16, sp: 8, gap: 1 / 4 },
     inp: { board: { s: 1 }, barrier: { c: 1 }, where: { c: 1 }, s: { c: [16, 24], n: 1, f: (v) => v + " in." }, sp: { r: [4, 16, 1], f: (v) => v + " in." }, gap: { r: [0, 8, 1], k: 1 / 16, f: (v) => v ? fr(v) + " in." : "none", off: (i) => i.where === "ceil" } }, presets: [{}, { barrier: "no" }, { board: "green" }, { s: 24 }, { gap: 0 }],
     out: { verdict: (o, t) => o.ok ? t.good : o.faults.map((x) => t.f[x]).join("; "), wets: (o, t) => o.wets ? t.yes : t.no, max: (o) => o.max + " in.", screws: (o) => o.screws }, bad: { verdict: (o) => !o.ok, wets: (o) => o.wets } },
   { id: "garage", model: garageModel, fig: figGarage, book: { type: "att", g: 3, above: "no", H: 10, L: 22 },
-    inp: { type: { c: 1 }, g: { r: [1, 10, 1], f: (v) => v + " ft", off: (i) => i.type === "att" }, above: { c: 1 }, H: { r: [8, 12, 1], f: (v) => v + " ft" }, L: { r: [12, 30, 2], f: (v) => v + " ft" } }, presets: [{}, { above: "yes" }, { type: "det" }, { type: "det", g: 8 }],
-    out: { need: (o, t) => t.nd[+o.need], ceil: (o, t) => t.cl[+o.ceil], up: (o, t) => t.uw[+o.up], sheets: (o) => o.sheets, seams: (o) => F1(o.seams) + " ft", butts: (o) => o.butts } },
+    inp: { type: { c: 1 }, g: { r: [1, 10, 1], f: (v) => v + " ft", off: (i) => i.type === "att" }, above: { c: 1 }, H: { r: [8, 12, 1], f: (v) => v + " ft" }, L: { r: [12, 30, 2], f: (v) => v + " ft" } }, presets: [{}, { above: "yes" }, { type: "det", g: 2 }, { type: "det", g: 8 }],
+    out: { need: (o, t) => t.nd[+o.need], ceil: (o, t) => t.cl[+o.ceil], fix: (o, t) => t.fx[+o.ceil], up: (o, t) => t.uw[+o.up], sheets: (o) => o.sheets, seams: (o) => F1(o.seams) + " ft", butts: (o) => o.butts } },
   { id: "basement", own: 1, model: basementModel, fig: figBasement, book: { wet: "no", sys: "stud", ins: "foam", gap: 0.5, vb: "no" },
     inp: { wet: { c: 1 }, sys: { c: 1 }, ins: { s: 1 }, gap: { r: [0, 8, 1], k: 1 / 4, f: (v) => v ? fr(v) + " in." : "none", off: (i) => i.sys === "furr" }, vb: { c: 1 } }, presets: [{}, { sys: "furr", ins: "none" }, { wet: "yes" }, { ins: "batt" }, { vb: "yes" }],
     out: { state: (o, t) => t.st[o.state], depth: (o) => fr(o.depth) + " in.", lost: (o) => n0(o.lost) + " sq ft" }, bad: { state: (o) => !o.ok } },
@@ -101,7 +101,7 @@ const DEF = [
     inp: { leak: { c: 1 }, dry: { c: 1 }, shape: { c: 1 }, mold: { r: [0, 20, 1], f: (v) => v + " sq ft" }, seal: { c: 1 } }, presets: [{}, { leak: "on", dry: "no", seal: "none" }, { seal: "latex" }, { mold: 14 }, { shape: "bow", seal: "none" }],
     out: { state: (o, t) => t.st[o.state], next: (o, t) => t.nx[o.state], mold: (o, t, i) => t.md(i.mold) }, bad: { state: (o) => !o.ok } },
 ];
-const TABS = { hang: ["seams", "room", "ceiling", "screws", "float", "gable"], tape: ["joint", "coats", "round", "sand"], paint: ["finish", "paint", "spray", "knock", "trowel", "veneer", "paper", "old"], jobs: ["curve", "arch", "dome", "soffit", "sound", "cement", "garage", "basement"], fix: ["pop", "patch", "leak"], books: [] };
+const TABS = { hang: ["seams", "room", "ceiling", "screws", "float", "gable"], tape: ["joint", "coats", "round", "sand"], paint: ["finish", "paint", "spray", "knock", "trowel", "veneer", "paper", "old"], jobs: ["curve", "arch", "dome", "soffit", "sound", "cement", "garage", "basement"], fix: ["pop", "patch", "leak"], code: [], books: [] };
 const tabOf = (id) => id in TABS ? id : Object.keys(TABS).find((k) => TABS[k].includes(id));
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -128,10 +128,16 @@ function section(p, n) {
       <div class="acts"><button type="button" data-act="reset">${p.own ? T.resetOwn : T.reset}</button><button type="button" data-act="peek" aria-pressed="false">${p.own ? T.ownSetup : T.bookSetup}</button></div></div>
     <p class="cause" aria-live="polite"></p>
     <table class="res"><thead><tr><th scope="col">${T.result}</th><th scope="col">${T.now}</th><th scope="col">${p.own ? T.own : T.book}</th></tr></thead><tbody>${opt(p.out).map((k) => `<tr data-o="${k}"><th scope="row">${t.out[k]}</th><td class="n"></td><td class="b"></td></tr>`).join("")}</tbody></table></div>
-  <div class="learn"><div><h3>${T.theory}</h3>${t.theory.map((x) => `<p>${x}</p>`).join("")}<p class="eq">${t.eq}</p><dl>${t.sym.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl><p class="lim">${t.lim}</p>${t.two ? `<h3 class="oth">${t.twoT || T.other}</h3><p>${t.two}</p>` : ""}</div>
+  <div class="learn"><div><h3>${T.theory}</h3>${t.theory.map((x) => `<p>${x}</p>`).join("")}<p class="eq">${t.eq}</p><dl>${t.sym.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl><p class="lim">${t.lim}</p>${t.two ? `<h3 class="oth">${t.twoT || T.other}</h3><p>${t.two}</p>` : ""}${T.codes[p.id] ? `<h3 class="oth">${T.codeT}</h3><p>${T.codes[p.id]} <a href="#code">${T.codeMore}</a></p>` : ""}</div>
     <div><h3>${T.worked}</h3><ol class="steps"></ol><h3>${T.check}</h3>${quiz("c", t.q, t.qo)}</div></div>
   <p class="recap">${t.recap}${nx ? ` <a href="#${nx.id}">${T.p[nx.id].name}</a>` : ""}</p>
   </div></section>`;
+}
+function codePage() {
+  const C = T.codePage;
+  return `<div class="in books"><h2>${C.title}</h2><p class="story">${C.intro}</p><p class="warn">${C.warn}</p>
+  <table class="cov codes"><thead><tr>${C.cols.map((c) => `<th scope="col">${c}</th>`).join("")}</tr></thead><tbody>${C.rows.map(([id, a, ...r]) => `<tr><th scope="row"><a href="#${id}">${a}</a></th>${r.map((x, k) => `<td data-l="${C.cols[k + 1]}">${x}</td>`).join("")}</tr>`).join("")}</tbody></table>
+  <div class="ends"><div><h3>${C.limT}</h3><ul>${C.lim.map((x) => `<li>${x}</li>`).join("")}</ul></div><div><h3>${C.srcT}</h3><ul>${C.src.map(([a, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${a}</a></li>`).join("")}</ul></div></div></div>`;
 }
 function booksPage() {
   const B = T.books, pg = (x) => x || "–";
@@ -220,7 +226,7 @@ function boot(d = {}) {
   $("#lede").textContent = T.lede; $("h1").textContent = T.title;
   const keys = opt(TABS), num = (id) => DEF.findIndex((p) => p.id === id) + 1;
   $("#tabs").innerHTML = keys.map((k) => `<button type="button" role="tab" id="tab-${k}" aria-controls="part-${k}" data-tab="${k}">${T.tabs[k]}</button>`).join("");
-  $("#main").innerHTML = keys.map((k, n) => `<div role="tabpanel" id="part-${k}" aria-labelledby="tab-${k}" hidden>${k === "books" ? booksPage() : TABS[k].map((id) => section(DEF[num(id) - 1], num(id) - 1)).join("")}${keys[n + 1] ? `<p class="in onward"><a href="#${keys[n + 1]}">${T.tabNext}: ${T.tabs[keys[n + 1]]}</a></p>` : ""}</div>`).join("");
+  $("#main").innerHTML = keys.map((k, n) => `<div role="tabpanel" id="part-${k}" aria-labelledby="tab-${k}" hidden>${k === "books" ? booksPage() : k === "code" ? codePage() : TABS[k].map((id) => section(DEF[num(id) - 1], num(id) - 1)).join("")}${keys[n + 1] ? `<p class="in onward"><a href="#${keys[n + 1]}">${T.tabNext}: ${T.tabs[keys[n + 1]]}</a></p>` : ""}</div>`).join("");
   $("#end").innerHTML = `<div class="in"><h2>${T.safetyT}</h2><ul>${T.safety.map((x) => `<li>${x}</li>`).join("")}</ul></div>`;
   const show = (k) => {
     keys.forEach((q) => { const on = q === k, b = $("#tab-" + q); b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; $("#part-" + q).hidden = !on; });
