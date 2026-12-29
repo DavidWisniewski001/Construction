@@ -7,7 +7,7 @@ const f=(p,w)=>`@font-face{font-family:"${p==='barlow'?'Barlow':'Barlow Condense
 const css=[ISO_CSS,f('barlow',400),f('barlow',500),f('barlow',600),f('barlow-condensed',500),f('barlow-condensed',600),f('barlow-condensed',700),R('src/style.css','utf8')].join('\n');
 const html=`<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive drywall lesson</title>
-<meta name="claude:search" content="An interactive drywall lesson built from problems in two drywall books, Myron Ferguson's and Black and Decker's. Learners change wall length, joist spacing, screw length, compound width, drying time, finish level, curve radius and soundproofing and watch isometric figures, results and worked math update. Also a drywall estimating explainer and hanging and taping trainer.">
+<meta name="claude:search" content="An interactive drywall lesson built from problems in two drywall books, Myron Ferguson's and Black and Decker's. Learners change wall length, joist spacing, screw length, compound width, drying time, finish level, paint rolling, popcorn and knock-down ceiling texture, curve radius and soundproofing and watch isometric figures, results and worked math update. Also a drywall estimating explainer and hanging and taping trainer.">
 <style>${css}</style></head><body class="iso" data-theme="light">
 <header class="top"><div class="in"><h1>Drywall you can test before you hang it</h1><p id="lede"></p></div></header>
 <nav id="nav" aria-label="Problems"></nav><main id="main"></main><footer id="end"></footer>

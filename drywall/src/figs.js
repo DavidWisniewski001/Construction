@@ -450,3 +450,164 @@ function figSound(i, o) {
   out.push(seg(P, ra(ang(o.through) + Math.PI, 3), ra(ang(o.through), r - 4), { tone: "lit", className: "bold", free: "start" }), dots(P, [ra(0, 0)], { size: 1.3, tone: "hi" }));
   return out.join("");
 }
+
+/* ---------- shared: a rod between two points, and a hash for grains ---------- */
+const rod = (P, az, a, b, r, o = {}) => {
+  const u = [Math.sin(az * Math.PI / 180), -Math.cos(az * Math.PI / 180)], c = (p) => Array.from({ length: 20 }, (_, k) => iso([p[0] + u[0] * r * Math.cos(k * 0.31416), p[1] + u[1] * r * Math.cos(k * 0.31416), p[2] + r * 1.1 * Math.sin(k * 0.31416)], P));
+  const d = pathOf(convexHull([...c(a), ...c(b)]), true);
+  return `<path class="f-face ${o.className || ""}" data-shade="${o.shade ?? 2}" d="${d}"/>${L(d, { tone: o.tone || "hi" })}`;
+};
+const rnd = (k) => { const s = Math.sin(k * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+const plane = (P, x0, x1, z0, z1, y, shade, tone, cls) => face(P, [[x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1]], shade, tone, cls);
+/* a ceiling stood on edge between two posts */
+function easel(P, w, h, back) {
+  const out = [];
+  for (const x of [-w / 2 - 7, w / 2 + 2]) out.push(box(P, x - 3, -20, 0, 11, 34, 3, { tone: "mid", bevel: 0.6 }), box(P, x, -9, 3, 5, 6, h + 8, { tone: "mid" }), dots(P, [[x + 2.5, -3, 14], [x + 2.5, -3, h - 4]], { size: 0.8 }));
+  for (let x = -w / 2 + 6; x < w / 2; x += 20) out.push(box(P, x, -9, 6, 2, 6, h, { tone: "lo", r: 0 }));
+  out.push(box(P, -w / 2, -3, 6, w, 3, h, { tone: "hi", r: 0 })); void back;
+  return out.join("");
+}
+/* hopper gun: tip at p, spraying toward -y */
+function gun(P, az, x, y, z) {
+  return [rod(P, az, [x, y + 14, z], [x, y + 9, z - 15], 1.8, { shade: 1 }), rod(P, az, [x, y, z], [x, y + 16, z], 2.4, { shade: 2 }), box(P, x - 7, y + 5, z + 4, 14, 13, 13, { tone: "hi", r: 2, bevel: 0.6 }), box(P, x - 8.5, y + 3.5, z + 17, 17, 16, 1.6, { tone: "mid", r: 2, className: "mud" })].join("");
+}
+
+/* ---------- rolling paint ---------- */
+const P10 = cam([...boxCorners({ x: -146, y: -22, w: 292, d: 112, r: 6 }, -13, 0), [-130, 0, 104], [130, 0, 104]], 62, 28, 14);
+function figPaint(i, o) {
+  const P = P10, X = -126, W = 252, H = 96, U = W / 24, y = 0.05, out = [];
+  out.push(deck(P, { x: -146, y: -22, w: 292, d: 112, r: 6 }, 0, 8, {}));
+  out.push(box(P, X, -8, 0, W, 4.5, H, { tone: "lo", r: 0 }), box(P, X, -3, 0, W, 3, H, { tone: "hi", r: 0 }), box(P, X, -8, H, W, 8, 2, { tone: "mid" }));
+  const seams = [[X, X + W, 48], ["v", X + W * 0.33, 0, 48], ["v", X + W * 0.67, 48, 96]];
+  const band = (cls, op, x1) => { const q = []; const a = Math.min(x1, X + W); q.push(plane(P, X, a, 43, 53, y, 1, null, cls)); for (const [, x, z0, z1] of seams.slice(1)) if (x - 6 < a) q.push(plane(P, x - 6, Math.min(a, x + 6), z0, z1, y, 1, null, cls)); return `<g style="opacity:${op}">${q.join("")}</g>`; };
+  out.push(band("mud", 1, X + W));
+  const s = Math.min(i.sec * U, W), rolled = Math.min(W, Math.max(s, Math.floor(W * 0.45 / s) * s)), xr = X + rolled;
+  out.push(plane(P, X, xr, 0, H, y, 1, null, "paint"));
+  if (o.risk || i.base === "bare") out.push(band("show", [0.1, 0.42, 0.85][o.risk], xr));
+  /* strokes */
+  const st = []; if (i.dir === "across") for (let x = X + 7; x < xr - 1; x += 8) st.push([[x, y, 3], [x, y, H - 3]]); else for (let z = 6; z < H; z += 8) st.push([[X + 2, y, z], [xr - 2, y, z]]);
+  out.push(L(st.map(([a, b]) => segment(a, b, P)).join(""), { tone: "faint" }));
+  if (o.napFault === "bubbles" || o.napFault === "stipple") { const g = []; for (let k = 0; k < rolled * 1.6; k++) g.push([X + 2 + rnd(k) * (rolled - 4), y, 2 + rnd(k + 900) * (H - 4)]); out.push(dots(P, g, { size: o.napFault === "bubbles" ? 1.1 : 0.55, tone: o.napFault === "bubbles" ? "hi" : "mid" })); }
+  if (o.napFault === "thin") for (let k = 0; k < rolled / 9; k++) { const x = X + 3 + rnd(k + 40) * (rolled - 16), z = 4 + rnd(k + 70) * (H - 16); out.push(plane(P, x, x + 9, z, z + 4, y, 3, null)); }
+  if (i.dir === "along") out.push(plane(P, X, xr, 47, 49, y, 3, "red"));
+  if (o.lap) for (let x = X + s; x <= xr + 0.1 && x < X + W - 1; x += s) out.push(seg(P, [x, y, 0], [x, y, H], { tone: "red", className: "bold" }));
+  /* next section, cut in */
+  const xn = Math.min(X + W, xr + s);
+  if (xn - xr > 1) { const b = 5; out.push(plane(P, xr, xn, 0, b, y, 1, null, "paint"), plane(P, xr, xn, H - b, H, y, 1, null, "paint"), plane(P, xn - b, xn, b, H - b, y, 1, null, "paint")); if (o.lap) out.push(L(pathOf([[xr, y, b], [xn - b, y, b], [xn - b, y, H - b], [xr, y, H - b]].map(at(P))), { tone: "red" })); }
+  /* roller */
+  const r = 2.6 + i.nap * 5, rx = Math.max(X + 14, Math.min(X + W - 14, xr - 6)), rz = 60, yy = y + r;
+  if (i.dir === "across") {
+    const ring2 = (x) => Array.from({ length: 24 }, (_, k) => [x, yy + r * Math.cos(k * 0.2618), rz + r * Math.sin(k * 0.2618)]);
+    const hull = pathOf(convexHull([...ring2(rx - 9), ...ring2(rx + 9)].map(at(P))), true);
+    out.push(`<path class="f-face paint" data-shade="1" d="${hull}"/>`, L(hull, { tone: "hi", className: "bold" }), face(P, ring2(rx + 9), 0, "hi"));
+    out.push(rod(P, 62, [rx + 10, yy, rz], [rx + 13, yy + 1, rz], 0.9), rod(P, 62, [rx + 13, yy, rz], [rx + 13, yy + 9, rz - 14], 0.9), rod(P, 62, [rx + 13, yy + 9, rz - 14], [rx, yy + 14, rz - 22], 0.9), rod(P, 62, [rx, yy + 14, rz - 22], [rx, yy + 40, 4], 1.7, { tone: "hi", shade: 3 }));
+  } else {
+    out.push(S(cylinder(rx, yy, r, rz - 9, 18, P, 28), { tone: "hi", lit: true, className: "nap" }), rod(P, 62, [rx, yy, rz - 9], [rx, yy, rz - 13], 0.9), rod(P, 62, [rx, yy, rz - 13], [rx, yy + 12, rz - 20], 0.9), rod(P, 62, [rx, yy + 12, rz - 20], [rx, yy + 40, 4], 1.7, { tone: "hi", shade: 3 }));
+  }
+  /* tray, cans, brush */
+  out.push(box(P, -20, 58, 0, 34, 22, 3, { tone: "mid", r: 2 }), face(P, [[-17, 61, 3.1], [-2, 61, 3.1], [-2, 77, 3.1], [-17, 77, 3.1]], 1, "lo", "paint"));
+  for (let k = 0; k < 6; k++) out.push(seg(P, [1 + k * 2, 61, 3.1], [1 + k * 2, 77, 3.1], { tone: "lo" }));
+  for (let k = 0; k < o.prime + o.top; k++) { const x = 44 + k * 20; out.push(S(cylinder(x, 68, 7, 0, 13, P, 30), { tone: "mid", inner: L(sideArc(x, 68, 7, 9, P, 20), { tone: "faint" }) }), S(cylinder(x, 68, 6.2, 13, 1, P, 28), { tone: "hi", className: k < o.prime ? "mud" : "nap" })); }
+  out.push(box(P, -66, 66, 0, 20, 5, 1.6, { tone: "mid", r: 1.4 }), box(P, -46, 64.5, 0, 6, 8, 1.8, { tone: "hi", r: 0 }), box(P, -40, 64.5, 0, 11, 8, 1.6, { tone: "mid", r: 0, className: "nap" }));
+  return out.join("");
+}
+
+/* ---------- spraying popcorn ---------- */
+const P11 = cam([...boxCorners({ x: -104, y: -30, w: 208, d: 150, r: 8 }, -13, 0), [-92, 0, 136], [92, 0, 136]], 58, 24, 12);
+function grains(P, w, h, z0, keep, val) {
+  const bins = [[], [], [], [], []];
+  for (let k = 0; k < 2300; k++) { const x = rnd(k), z = rnd(k + 5000); if (!keep(x, z, k)) continue; const v = val(x, z) * (0.75 + 0.5 * rnd(k + 9000)), b = Math.max(0, Math.min(4, Math.floor(v * 2.5))); bins[b].push([-w / 2 + 1.5 + x * (w - 3), 0.1, z0 + 1.5 + z * (h - 3)]); }
+  return bins.map((b, k) => b.length ? dots(P, b, { size: [0.4, 0.75, 1.1, 1.45, 1.9][k], tone: k > 2 ? "hi" : "mid" }) : "").join("");
+}
+function figSpray(i, o) {
+  const P = P11, w = 168, h = 126, u = w / 12, v = h / 12, out = [];
+  out.push(deck(P, { x: -104, y: -30, w: 208, d: 150, r: 8 }, 0, 8, {}), easel(P, w, h));
+  const half = i.stop === "yes";
+  out.push(grains(P, w, h, 6, () => true, (x, z) => o.at(x * 12, z * 12) * (half && x > 0.55 ? 0.62 : 1) * (i.d < 2 ? 1.5 : i.d > 4 ? 0.6 : 1)));
+  if (i.d < 2) for (let k = 0; k < 9; k++) { const x = -w / 2 + 12 + k * 18, z = 30 + rnd(k) * 80; out.push(seg(P, [x, 0.2, z], [x, 0.2, z - 8 - 10 * rnd(k + 3)], { tone: "red", className: "bold" }), dots(P, [[x, 0.2, z]], { size: 1.4, tone: "hi" })); }
+  const cl = (a) => Math.max(0, Math.min(12, a));
+  out.push(`<g style="opacity:${Math.min(0.7, 7 / (o.linesA.length + 2)).toFixed(2)}">${L(o.linesA.filter((a) => a >= 0 && a <= 12).map((a) => segment([-w / 2, 0.2, 6 + cl(a) * v], [w / 2, 0.2, 6 + cl(a) * v], P)).join("") + o.linesB.filter((a) => a >= 0 && a <= 12).map((a) => segment([-w / 2 + cl(a) * u, 0.2, 6], [-w / 2 + cl(a) * u, 0.2, 6 + h], P)).join(""), { tone: "blue" })}</g>`);
+  if (half) out.push(seg(P, [-w / 2 + 0.55 * w, 0.3, 6], [-w / 2 + 0.55 * w, 0.3, 6 + h], { tone: "red", className: "bold" }));
+  /* the fan, true to the pass width */
+  const gx = 6, gy = i.d * u, gz = 78, R = o.fan / 2, foot = Array.from({ length: 40 }, (_, k) => [gx + R * u * Math.cos(k * 0.15708), 0.3, gz + R * v * Math.sin(k * 0.15708)]);
+  out.push(`<path class="f-cone" d="${pathOf(convexHull([[gx, gy, gz], ...foot].map(at(P))), true)}"/>`, L(pathOf(foot.map(at(P)), true), { tone: "blue", className: "bold" }));
+  out.push(gun(P, 58, gx, gy, gz));
+  /* compressor and texture pail */
+  out.push(rod(P, 58, [-78, 84, 8], [-50, 84, 8], 7, { shade: 2 }), box(P, -72, 78, 14, 14, 11, 7, { tone: "mid", r: 1 }), dots(P, [[-65, 89, 18]], { size: 1.2 }), pail(P, 66, 84, 0, 1.1));
+  for (let k = 0; k <= 6; k++) out.push(seg(P, [94, k * u, 0.1], [k % 2 ? 97 : 100, k * u, 0.1], { tone: k === 2 || k === 4 ? "red" : "lo" }));
+  return out.join("");
+}
+
+/* ---------- knock-down ---------- */
+const P12 = cam([...boxCorners({ x: -136, y: -66, w: 272, d: 136, r: 6 }, -46, -34), [-120, -50, 24], [120, 50, 24], [120, 6, 46], [-120, 6, 46]], 64, 36, 12);
+function figKnock(i, o) {
+  const P = P12, Z = 190, F = -34, W = 236, out = [], N = 13, step = W / N;
+  const surf = (x) => -i.dip * Z * (0.5 - 0.5 * Math.cos((x / W + 0.5) * 2 * Math.PI)), H = i.h * Z, K = o.knife * Z;
+  out.push(deck(P, { x: -136, y: -66, w: 272, d: 136, r: 6 }, F, 8, {}));
+  const xs = Array.from({ length: 61 }, (_, k) => -W / 2 + W * k / 60), Y0 = -52, Y1 = 52, base = F + 1;
+  /* the sheet: top skin and cut front */
+  out.push(face(P, [...xs.map((x) => [x, Y0, surf(x)]), ...[...xs].reverse().map((x) => [x, Y1, surf(x)])], 3, "mid"));
+  out.push(face(P, [[W / 2, Y0, 0], [W / 2, Y1, 0], [W / 2, Y1, base], [W / 2, Y0, base]], 0, "hi"));
+  const rows = [-44, -31, -18, 32, 45], sm = i.wait < 10;
+  const blob = (x, y, done, k) => {
+    const rw = 6.4 + 2.2 * rnd(k + y), h = H * (0.86 + 0.28 * rnd(k * 3 + y + 7)), z0 = surf(x), lim = done ? K : 1e9, touched = z0 + h > lim, m = 14;
+    const e = Array.from({ length: m + 1 }, (_, q) => { const a = Math.PI * q / m, zz = z0 + h * Math.sin(a); return [x - rw * (touched ? 1.18 : 1) * Math.cos(a), touched ? Math.max(z0, Math.min(zz, lim)) : zz]; });
+    const miss = done && !touched && o.q > 0, fr2 = e.map(([a, z]) => [a, y + 4, z]), bk = e.map(([a, z]) => [a, y - 4, z]);
+    const d = pathOf(convexHull([...fr2, ...bk].map(at(P))), true);
+    const tail = done && sm ? face(P, [[x - rw, y + 4, z0 + 0.3], [x + rw, y + 4, z0 + 0.3], [x + rw * 0.4, y + 15, z0 + 0.3], [x - rw * 0.4, y + 15, z0 + 0.3]], 1, null, "mud") : "";
+    return tail + `<path class="f-face ${miss ? "miss" : "mud"}" data-shade="3" d="${d}"/>${L(d, { tone: "mid" })}${face(P, fr2, 1, miss ? "red" : "hi", miss ? "bad" : "mudcut")}`;
+  };
+  const row = (y, done) => { for (let k = 0; k < N; k++) out.push(blob(-W / 2 + step * (k + 0.5) + (rnd(k + y * 2) - 0.5) * 5, y, done, k)); };
+  rows.slice(0, 3).forEach((y) => row(y, true));
+  /* knife, held almost flat, travelling toward the reader */
+  const ky = 17, kz = Math.max(K, 0.6);
+  out.push(face(P, [[-W / 2 - 4, ky + 6, kz], [W / 2 + 4, ky + 6, kz], [W / 2 + 4, ky - 15, kz + 6], [-W / 2 - 4, ky - 15, kz + 6]], 3, "lit"), box(P, -W / 2 - 2, ky - 18, kz + 5, W + 4, 6, 4, { tone: "hi", lit: true, r: 1 }), box(P, -18, ky - 20, kz + 9, 36, 9, 7, { tone: "hi", r: 3, bevel: 0.8 }), dots(P, [-60, -30, 30, 60].map((x) => [x, ky - 7, kz + 3.4]), { size: 0.9 }));
+  rows.slice(3).forEach((y) => row(y, false));
+  out.push(face(P, [...xs.map((x) => [x, Y1, surf(x)]), [W / 2, Y1, base], [-W / 2, Y1, base]], 1, "hi"));
+  const g = []; for (let k = 0; k < 150; k++) { const x = -W / 2 + 3 + rnd(k) * (W - 6), top = surf(x) - 3; if (top > base + 2) g.push([x, Y1, base + 2 + rnd(k + 60) * (top - base - 2)]); } out.push(dots(P, g, { size: 0.5, tone: "lo" }));
+  /* seam under the texture: the knife should cross it */
+  out.push(i.pull === "across" ? seg(P, [-W / 2, Y1 + 0.1, base + 6], [W / 2, Y1 + 0.1, base + 6], { tone: "faint" }) : seg(P, [-10, Y1 + 0.1, surf(-10)], [-10, Y1 + 0.1, base], { tone: "red", className: "bold" }));
+  if (i.pull === "along") out.push(face(P, [[-34, Y1 + 0.1, surf(-34)], [14, Y1 + 0.1, surf(14)], [-10, Y1 + 0.1, surf(-10) - 5]], 1, "lo", "mudcut"));
+  return out.join("");
+}
+
+/* ---------- old popcorn ---------- */
+const P13 = cam([...boxCorners({ x: -112, y: -30, w: 224, d: 134, r: 8 }, -13, 0), [-98, 0, 116], [98, 0, 116]], 60, 26, 12);
+function figOld(i, o) {
+  const P = P13, w = 180, h = 104, out = [], scrape = i.job === "scrape", stop = o.state === "test", z0 = 6;
+  out.push(deck(P, { x: -112, y: -30, w: 224, d: 134, r: 8 }, 0, 8, {}));
+  /* plastic with cardboard on top */
+  out.push(box(P, -100, 14, 0, 200, 80, 0.8, { tone: "lo", r: 3 }));
+  if (scrape) for (const x of [-92, -30, 32]) out.push(box(P, x, 20, 0.8, 58, 40, 1, { tone: "mid", r: 0, className: "brd" }), seg(P, [x + 29, 20, 1.8], [x + 29, 60, 1.8], { tone: "faint" }));
+  out.push(easel(P, w, h), plane(P, -w / 2, w / 2, z0, z0 + h, 0.05, 1, null, "old"));
+  const done = stop ? 0 : o.state === "fresh" ? 0.12 : 0.46, xd = -w / 2 + done * w, fails = ["lift", "nap", "dry"].includes(o.state);
+  if (done && !scrape) out.push(plane(P, -w / 2, xd, z0, z0 + h, 0.08, 3, null, "paint"));
+  if (done && scrape) out.push(plane(P, -w / 2, xd, z0, z0 + h, 0.08, 3, "lo"));
+  const gone = (x, z, k) => x < done && (scrape ? !(o.state === "dry" && rnd(k + 77) < 0.45) : o.state === "lift" ? Math.sin(x * 40) + Math.sin(z * 17) + rnd(k) > 0.4 : false);
+  out.push(grains(P, w, h, z0, (x, z, k) => !gone(x, z, k), () => 1.15));
+  if (o.state === "lift") for (let k = 0; k < 7; k++) { const x = -w / 2 + 6 + rnd(k + 4) * (done * w - 20), z = z0 + 8 + rnd(k + 21) * (h - 24); out.push(face(P, Array.from({ length: 12 }, (_, q) => [x + (6 + 2.5 * rnd(q + k)) * Math.cos(q * 0.5236), 0.12, z + (4.5 + 2 * rnd(q + k + 5)) * Math.sin(q * 0.5236)]), 3, "red", "bad")); }
+  if (o.state === "nap") for (let k = 0; k < 60; k++) out.push(plane(P, -w / 2 + 3 + rnd(k) * (done * w - 8), -w / 2 + 5.4 + rnd(k) * (done * w - 8), z0 + 3 + rnd(k + 31) * (h - 8), z0 + 5 + rnd(k + 31) * (h - 8), 0.12, 1, null, "old"));
+  /* what fell */
+  const fall = scrape ? (stop ? 0 : 150) : o.state === "lift" ? 80 : 0, fd = []; for (let k = 0; k < fall; k++) fd.push([-w / 2 + rnd(k + 300) * w * 0.55, 8 + rnd(k + 400) * 22, scrape ? 2 : 1]);
+  if (fall) out.push(dots(P, fd, { size: 1.2, tone: fails ? "red" : "mid" }));
+  if (stop) {
+    /* barrier tape and a sample jar */
+    for (const x of [-94, 94]) out.push(S(cylinder(x, 40, 6, 0.8, 2, P, 24), { tone: "mid" }), S(cylinder(x, 40, 1.4, 2.8, 48, P, 14), { tone: "hi", crease: "none" }));
+    for (const z of [30, 44]) { out.push(plane(P, -94, 94, z, z + 6, 40, 1, "hi", "bad")); for (let x = -86; x < 92; x += 16) out.push(face(P, [[x, 40.1, z], [x + 6, 40.1, z], [x + 9, 40.1, z + 6], [x + 3, 40.1, z + 6]], 3, null)); }
+    out.push(S(cylinder(0, 74, 7, 0.8, 13, P, 28), { tone: "hi", lit: true, inner: L([0.4, 0.75].map((q) => sideArc(0, 74, 7, 0.8 + 13 * q, P, 18)).join(""), { tone: "lo" }) }), S(cylinder(0, 74, 7.6, 13.8, 3, P, 28), { tone: "hi", className: "tape" }));
+  } else if (scrape) {
+    out.push(box(P, xd - 2, 0.4, 62, 1.6, 9, 16, { tone: "hi", lit: true, r: 0 }), rod(P, 60, [xd + 1, 8, 70], [xd + 6, 24, 62], 2.4, { shade: 1 }));
+    out.push(S(cylinder(70, 78, 10, 0.8, 24, P, 32, 1.4), { tone: "mid", inner: L(sideArc(70, 78, 10, 18, P, 20), { tone: "faint" }) }), S(cylinder(70, 78, 2.4, 24.8, 7, P, 16), { tone: "hi" }), rod(P, 60, [70, 82, 30], [46, 88, 14], 0.8), rod(P, 60, [46, 88, 14], [30, 88, 20], 1.2, { shade: 1 }));
+  } else if (i.tool === "spray") {
+    const R = 13, foot = Array.from({ length: 30 }, (_, k) => [xd - 4 + R * Math.cos(k * 0.20944), 0.3, 62 + R * Math.sin(k * 0.20944)]);
+    out.push(`<path class="f-cone" d="${pathOf(convexHull([[xd - 4, 26, 62], ...foot].map(at(P))), true)}"/>`, rod(P, 60, [xd - 4, 26, 62], [xd - 4, 40, 62], 2, { shade: 2 }), rod(P, 60, [xd - 4, 38, 62], [xd - 4, 35, 50], 1.7, { shade: 1 }), rod(P, 60, [xd - 4, 35, 50], [30, 74, 12], 0.7, { tone: "mid" }));
+    out.push(box(P, 24, 66, 0.8, 26, 16, 15, { tone: "hi", r: 2, bevel: 0.8 }), dots(P, [[30, 82, 8], [44, 82, 8]], { size: 1.2 }));
+  } else {
+    const r = i.tool === "long" ? 6 : 3.4, ring2 = (x) => Array.from({ length: 24 }, (_, k) => [x, r + 1 + r * Math.cos(k * 0.2618), 62 + r * Math.sin(k * 0.2618)]), x0 = xd - 20, hull = pathOf(convexHull([...ring2(x0), ...ring2(x0 + 20)].map(at(P))), true);
+    out.push(`<path class="f-face paint" data-shade="1" d="${hull}"/>`, L(hull, { tone: fails ? "red" : "hi", className: "bold" }), face(P, ring2(x0 + 20), 0, "hi"));
+    if (o.state === "lift") { const g = []; for (let k = 0; k < 40; k++) g.push([x0 + rnd(k) * 20, 2 * r + 1, 62 + (rnd(k + 9) - 0.5) * r * 1.6]); out.push(dots(P, g, { size: 1.2, tone: "hi" })); }
+    out.push(rod(P, 60, [xd + 1, r + 1, 62], [xd + 4, r + 1, 62], 0.9), rod(P, 60, [xd + 4, r + 1, 62], [xd - 8, r + 14, 42], 0.9), rod(P, 60, [xd - 8, r + 14, 42], [xd - 8, r + 44, 8], 1.7, { tone: "hi", shade: 3 }));
+  }
+  if (!scrape && !stop) out.push(S(cylinder(76, 76, 7, 0.8, 13, P, 28), { tone: "mid" }), S(cylinder(76, 76, 6.2, 13.8, 1, P, 26), { tone: "hi", className: "nap" }));
+  return out.join("");
+}

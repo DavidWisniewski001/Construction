@@ -59,10 +59,10 @@ const houseTotal = () => HOUSE.reduce((s, [l, n]) => s + l * 4 * n, 0);
 
 /* 3. Ceiling sheet, 4 by 12 ft. Table limits from the book; the sag index is added. */
 const BOARDS = {
-  r38: { t: 3 / 8, flat: 16, tex: 16, par: 16 }, r12: { t: 1 / 2, flat: 24, tex: 16, par: 16 }, r58: { t: 5 / 8, flat: 24, tex: 16, par: 16 },
+  r38: { t: 3 / 8, flat: 16, tex: 0, par: 16 }, r12: { t: 1 / 2, flat: 24, tex: 16, par: 16 }, r58: { t: 5 / 8, flat: 24, tex: 16, par: 16 },
   hs12: { t: 1 / 2, flat: 24, tex: 24, par: 16 }, mr12: { t: 1 / 2, flat: 12, tex: 12, par: 12 }, fr58: { t: 5 / 8, flat: 24, tex: 16, par: 16 } };
 function ceilingModel({ board, s, dir, tex }) {
-  const b = BOARDS[board], limit = Math.min(b.flat, tex === "yes" ? b.tex : 99, dir === "par" ? b.par : 99);
+  const b = BOARDS[board], limit = Math.min(b.flat, tex === "yes" ? b.tex : 99, dir === "par" ? (tex === "yes" ? 0 : b.par) : 99);
   const gap = board === "fr58" ? 8 : s >= 24 ? 10 : 12;
   const run = dir === "perp" ? 48 : 144, across = dir === "perp" ? 144 : 48;
   const lines = Math.round(across / s) + 1, per = Math.ceil((run - 0.75) / gap - EPS) + 1;
@@ -129,4 +129,47 @@ function soundModel({ wall, gap, src }) {
   const r = Math.round(stc);
   return { rated: w.stc, stc, lost: w.stc - stc, through: Math.max(0, src - stc), loud: 100 * 2 ** (-(stc - 35) / 10), f,
     speech: r >= 50 ? 3 : r >= 42 ? 2 : r > 35 ? 1 : 0, rooms: r >= 60 ? 3 : r >= 40 ? 2 : r >= 35 ? 1 : 0 };
+}
+
+/* 10. Rolling paint on a taped wall. Times use added work rates: 3 ft/min of brushing, 25 sq ft/min of rolling. */
+function paintModel({ sheen, base, nap, dir, sec, wet }) {
+  const shiny = sheen !== "flat", score = { flat: 1, satin: 2, gloss: 3 }[sheen] + { bare: 2, primer: 1, flat: 0, skim: -2 }[base];
+  const risk = score <= 1 ? 0 : score <= 3 ? 1 : 2;
+  const napFault = shiny ? (nap > 1 / 4 + EPS ? "bubbles" : "ok") : nap < 3 / 8 - EPS ? "thin" : nap > 3 / 8 + EPS ? "stipple" : "ok";
+  const time = (2 * sec + 8) / 3 + sec * 8 / 25, lap = time > wet + EPS;
+  const faults = [base === "bare" && shiny && "bare", risk === 2 && base !== "bare" && "photo", lap && "lap", napFault !== "ok" && napFault, dir === "along" && "ridge"].filter(Boolean);
+  return { shiny, risk, napFault, time, lap, spare: wet - time, maxSec: Math.max(0, (wet - 8 / 3) / (2 / 3 + 8 / 25)), prime: base === "bare" ? 0 : 1, top: shiny ? 2 : 1, faults, ok: !faults.length };
+}
+
+/* 11. Spraying a 12 by 12 ft ceiling. Fan angle and hand drift are added. */
+const DRIFT = [0.09, -0.12, 0.05, 0.13, -0.07, -0.11, 0.1, 0.02, -0.13, 0.08];
+const passField = (fan, gap, shift) => {
+  const n = Math.ceil(12 / gap - EPS) + 1, at = Array.from({ length: n }, (_, k) => (12 - (n - 1) * gap) / 2 + k * gap + DRIFT[(k * 3 + shift) % 10] * fan);
+  return { n, at, f: (x) => at.reduce((s, c) => { const u = (x - c) / fan; return s + (Math.abs(u) < 0.5 ? Math.cos(Math.PI * u) ** 2 : 0); }, 0) };
+};
+function sprayModel({ d, ov, layers, stop }) {
+  const fan = 2 * d * Math.tan(20 * Math.PI / 180), gap = fan * (1 - ov / 100), A = passField(fan, gap, 0), B = passField(fan, gap, 4);
+  const xs = Array.from({ length: 121 }, (_, k) => k / 10), stat = (F) => { const v = xs.map(F.f), m = v.reduce((a, b) => a + b, 0) / v.length; return { m, s: v.reduce((a, b) => a + (b - m) ** 2, 0) / v.length }; };
+  const a = stat(A), b = stat(B), two = layers === 2, mean = two ? (a.m + b.m) / 2 : a.m, uneven = 100 * Math.sqrt(two ? a.s + b.s : a.s) / (two ? a.m + b.m : a.m);
+  const state = stop === "yes" ? "edge" : d < 2 ? "close" : d > 4 ? "far" : uneven > 15 ? "streaks" : "ok";
+  return { fan, gap, n: A.n, passes: A.n * layers, walk: A.n * layers * 12, uneven, state, mean,
+    at: (x, y) => two ? (A.f(y) + B.f(x)) / (a.m + b.m) : A.f(y) / a.m, linesA: A.at, linesB: two ? B.at : [] };
+}
+
+/* 12. Knocking down spatter. Heights in inches; the stiffening curve is added around the books' 10 to 15 minutes. */
+function knockModel({ h, wait, dip, pull }) {
+  const q = wait < 10 ? 0.8 : wait <= 15 ? 0.5 : Math.max(0, 0.5 * (30 - wait) / 15), knife = h * (1 - q), reach = h * q;
+  const hit = q < EPS ? 0 : dip <= reach + EPS ? 1 : Math.acos(1 - 2 * reach / dip) / Math.PI;
+  const state = wait < 10 ? "early" : q < 0.15 ? "late" : hit < 0.9 ? "spotty" : pull === "along" ? "along" : "ok";
+  return { q, knife, reach, hit: 100 * hit, state, ok: state === "ok" };
+}
+
+/* 13. An old popcorn ceiling: paint it or scrape it. */
+function oldModel({ year, job, tool, paint, hours, soak }) {
+  const test = year < 1980;
+  let state = "ok";
+  if (test) state = "test";
+  else if (job === "scrape") state = soak < 20 ? "dry" : "ok";
+  else state = hours < 24 ? "fresh" : tool !== "spray" && paint === "latex" ? "lift" : tool === "short" ? "nap" : "ok";
+  return { test, state, ok: state === "ok", prep: job === "scrape" ? "scrape" : "paint", soakLeft: Math.max(0, 20 - soak), dryLeft: Math.max(0, 24 - hours) };
 }

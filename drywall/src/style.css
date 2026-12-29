@@ -1,5 +1,5 @@
-.iso{--page:#fff;--field:#eef0ee;--ink:#1b1f1d;--soft:#525a56;--rule:#c4cac6;--tape:#ffcb1f;--tape-ink:#1b1f1d;--red:#c4281b;--blue:#1f57b8;--mud:#f3e8cd;--mudcut:#e2cf9f;--damp:#dfe9f3}
-.iso[data-theme="dark"]{--page:#1c201e;--field:#262b28;--ink:#eef1ee;--soft:#b0b9b3;--rule:#47504b;--tape:#e8b400;--tape-ink:#15110a;--red:#ff8373;--blue:#86b2ff;--mud:#4a4330;--mudcut:#6b5f3d;--damp:#2b3947;
+.iso{--page:#fff;--field:#eef0ee;--ink:#1b1f1d;--soft:#525a56;--rule:#c4cac6;--tape:#ffcb1f;--tape-ink:#1b1f1d;--red:#c4281b;--blue:#1f57b8;--mud:#f3e8cd;--mudcut:#e2cf9f;--damp:#dfe9f3;--paint:#8fb4d6}
+.iso[data-theme="dark"]{--page:#1c201e;--field:#262b28;--ink:#eef1ee;--soft:#b0b9b3;--rule:#47504b;--tape:#e8b400;--tape-ink:#15110a;--red:#ff8373;--blue:#86b2ff;--mud:#4a4330;--mudcut:#6b5f3d;--damp:#2b3947;--paint:#3f6a92;
 --anatomy-paper:#262b28;--anatomy-face:#343a37;--anatomy-top:#3b423e;--anatomy-shade-0:#1d211f;--anatomy-shade-1:#272c29;--anatomy-shade-2:#2d3330;--anatomy-shade-3:#353b38;--anatomy-lit-top:#48504b;--anatomy-lit-shade:#363d39;--anatomy-hi:#dfe4e0;--anatomy-mid:#8d9791;--anatomy-lo:#5f6963;--anatomy-faint:#444c47;--anatomy-dot:#f1f4f1;--anatomy-halo:#0c0e0d;--anatomy-halo-opacity:.6}
 .iso[data-theme="light"]{--anatomy-paper:#eef0ee;--anatomy-hi:#26302b;--anatomy-mid:#76817b;--anatomy-lo:#a3aca7;--anatomy-faint:#c6ccc8;--anatomy-shade-0:#ccd2ce;--anatomy-shade-1:#dbe0dc;--anatomy-shade-2:#e4e8e5;--anatomy-shade-3:#eef1ef;--anatomy-halo:#6d7771}
 .iso{--anatomy-red:var(--red);--anatomy-blue:var(--blue);--anatomy-weight:.8px}
@@ -63,3 +63,5 @@ dl div{display:grid;grid-template-columns:5em 1fr;gap:12px;padding:2px 0}dt{font
 .wool>.iso-top,.wool>.iso-shade{fill:var(--damp)}.brd>.iso-top,.brd>.iso-shade{fill:var(--mudcut)}
 .f-face.cable{fill:var(--tape)}.f-face.ink{fill:var(--ink)}
 .eq sup{line-height:0;font-size:.7em}
+.f-face.paint{fill:var(--paint)}.f-face.show{fill:var(--mud)}.nap>.iso-top,.nap>.iso-shade{fill:var(--paint)}.f-cone{fill:var(--blue);fill-opacity:.13}.f-face.miss{fill:var(--red)}.f-face.old{fill:var(--mudcut);fill-opacity:.55}
+#nav a{padding-inline-end:12px}

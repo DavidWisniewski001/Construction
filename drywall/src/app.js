@@ -11,7 +11,7 @@ const DEF = [
   { id: "ceiling", model: ceilingModel, fig: figCeiling, book: { board: "r12", s: 24, dir: "perp", tex: "no" },
     inp: { board: { s: 1 }, s: { c: [12, 16, 24], n: 1, f: (v) => v + " in." }, dir: { c: 1 }, tex: { c: 1 } },
     presets: [{}, { tex: "yes" }, { board: "fr58" }],
-    out: { ok: (o, t) => o.ok ? t.yes : t.no, limit: (o) => o.limit + " in.", sag: (o, t) => (o.run === 144 ? t.over : "") + o.sag.toFixed(2), gap: (o) => o.gap + " in.", lines: (o) => o.lines, screws: (o) => o.screws }, bad: { ok: (o) => !o.ok } },
+    out: { ok: (o, t) => o.ok ? t.yes : t.no, limit: (o, t) => o.limit ? o.limit + " in." : t.never, sag: (o, t) => (o.run === 144 ? t.over : "") + o.sag.toFixed(2), gap: (o) => o.gap + " in.", lines: (o) => o.lines, screws: (o) => o.screws }, bad: { ok: (o) => !o.ok } },
   { id: "screws", model: screwModel, fig: figScrew, book: { t1: 0.5, t2: 0, frame: "wood", len: 1.25, cable: 1.25, plate: "no" },
     inp: { len: { r: [6, 20, 1], k: 1 / 8, f: (v) => fr(v) + " in." }, cable: { r: [4, 18, 1], k: 1 / 8, f: (v) => fr(v) + " in." }, t1: { c: [0.375, 0.5, 0.625], n: 1, f: (v) => fr(v) + " in." }, t2: { c: [0, 0.5, 0.625], n: 1, f: (v) => v ? fr(v) + " in." : T.p.screws.bare }, frame: { c: 1 }, plate: { c: 1 } },
     presets: [{}, { t2: 0.625, len: 2 }, { len: 2 }, { cable: 1 }, { frame: "steel", len: 1 }],
@@ -28,6 +28,22 @@ const DEF = [
     inp: { use: { s: 1 }, light: { c: 1 }, L: { r: [8, 80, 1], f: (v) => v + " ft" }, H: { c: [8, 9, 10], n: 1, f: (v) => v + " ft" }, coats: { c: [1, 2, 3], n: 1, f: (v) => "" + v }, cover: { r: [200, 450, 10], f: (v) => v + " sq ft/gal" } },
     presets: [{}, { use: "gloss" }, { light: "harsh" }, { cover: 200 }, { use: "heavy" }],
     out: { level: (o) => o.level, joint: (o, t) => t.j[o.level], screw: (o, t) => o.screwCoats || t.none, skim: (o, t) => o.level === 5 ? t.skim : t.none, area: (o) => n0(o.area) + " sq ft", primer: (o, t) => o.painted ? t.gal(o.primer, o.primerCans) : t.notPainted, paint: (o, t) => o.painted ? t.gal(o.paint, o.cans) : t.notPainted }, raw: { screw: (o) => o.screwCoats } },
+  { id: "paint", model: paintModel, fig: figPaint, book: { sheen: "flat", base: "flat", nap: 0.375, dir: "across", sec: 4, wet: 10 },
+    inp: { sheen: { c: 1 }, base: { s: 1 }, nap: { c: [0.125, 0.25, 0.375, 0.5, 0.75], n: 1, f: (v) => fr(v) + " in." }, dir: { c: 1 }, sec: { r: [2, 20, 1], f: (v) => v + " ft" }, wet: { r: [5, 20, 1], f: (v) => v + " min" } },
+    presets: [{}, { sheen: "gloss" }, { sheen: "gloss", base: "skim", nap: 0.25 }, { sheen: "gloss", base: "bare", nap: 0.25 }, { sec: 20 }],
+    out: { verdict: (o, t) => o.ok ? t.good : o.faults.map((x) => t.f[x]).join(", "), photo: (o, t) => t.ph[o.risk], nap: (o, t) => t.n[o.napFault], coats: (o, t) => t.coat(o), time: (o) => o.time.toFixed(1) + " min", max: (o) => n1(o.maxSec) + " ft" }, bad: { verdict: (o) => !o.ok }, words: { photo: 1, nap: 1, coats: 1 } },
+  { id: "spray", model: sprayModel, fig: figSpray, book: { d: 3, ov: 50, layers: 2, stop: "no" },
+    inp: { d: { r: [1, 6, 0.5], f: (v) => v + " ft" }, ov: { r: [0, 70, 5], f: (v) => v + "%" }, layers: { c: [1, 2], n: 1, f: (v) => v === 1 ? "One" : "Two, crossing" }, stop: { c: 1 } },
+    presets: [{}, { layers: 1 }, { d: 1 }, { ov: 5 }, { stop: "yes" }],
+    out: { state: (o, t) => t.st[o.state], fan: (o) => o.fan.toFixed(1) + " ft", passes: (o) => o.passes, walk: (o) => o.walk + " ft", uneven: (o) => o.uneven.toFixed(0) + "%" }, bad: { state: (o) => o.state !== "ok" } },
+  { id: "knock", model: knockModel, fig: figKnock, book: { wait: 12, h: 1 / 16, dip: 0, pull: "across" },
+    inp: { wait: { r: [0, 40, 1], f: (v) => v + " min" }, h: { r: [2, 8, 1], k: 1 / 64, f: (v) => fr(v) + " in." }, dip: { r: [0, 8, 1], k: 1 / 64, f: (v) => v ? fr(v) + " in." : "flat" }, pull: { c: 1 } },
+    presets: [{}, { wait: 4 }, { wait: 32 }, { dip: 6 / 64 }],
+    out: { state: (o, t) => t.st[o.state], hit: (o) => n0(o.hit) + "%", knife: (o) => o.knife.toFixed(3) + " in.", reach: (o) => o.reach.toFixed(3) + " in." }, bad: { state: (o) => !o.ok } },
+  { id: "old", model: oldModel, fig: figOld, book: { year: 1995, job: "paint", tool: "spray", paint: "latex", hours: 24, soak: 20 },
+    inp: { year: { r: [1950, 2020, 1], f: (v) => "" + v }, job: { c: 1 }, tool: { s: 1, off: (i) => i.job === "scrape" }, paint: { c: 1, off: (i) => i.job === "scrape" }, hours: { r: [0, 48, 4], f: (v) => v + " h", off: (i) => i.job === "scrape" }, soak: { r: [0, 40, 5], f: (v) => v + " min", off: (i) => i.job !== "scrape" } },
+    presets: [{}, { tool: "long" }, { tool: "long", paint: "oil" }, { job: "scrape" }, { job: "scrape", year: 1972 }],
+    out: { state: (o, t) => t.st[o.state], test: (o, t) => t.t[+o.test], water: (o, t, i) => i.job === "scrape" ? t.w.good : i.paint === "oil" ? t.w.oil : i.tool === "spray" ? t.w.none : t.w.bad, next: (o, t, i) => t.nx[o.ok && i.job === "scrape" ? "scraped" : o.state] }, bad: { state: (o) => !o.ok, test: (o) => o.test } },
   { id: "curve", model: curveModel, fig: figCurve, book: { R: 32, s: 9, side: "out", wet: "dry", kind: "flex" },
     inp: { R: { r: [10, 72, 1], f: (v) => v + " in." }, s: { r: [4, 16, 1], f: (v) => v + " in." }, side: { c: 1 }, wet: { c: 1 }, kind: { c: 1 } },
     presets: [{}, { R: 15, s: 6, wet: "wet" }, { R: 18 }, { s: 16 }],
@@ -62,7 +78,7 @@ function section(p, n) {
       <div class="acts"><button type="button" data-act="reset">${T.reset}</button><button type="button" data-act="peek" aria-pressed="false">${T.bookSetup}</button></div></div>
     <p class="cause" aria-live="polite"></p>
     <table class="res"><thead><tr><th scope="col">${T.result}</th><th scope="col">${T.now}</th><th scope="col">${T.book}</th></tr></thead><tbody>${opt(p.out).map((k) => `<tr data-o="${k}"><th scope="row">${t.out[k]}</th><td class="n"></td><td class="b"></td></tr>`).join("")}</tbody></table></div>
-  <div class="learn"><div><h3>${T.theory}</h3>${t.theory.map((x) => `<p>${x}</p>`).join("")}<p class="eq">${t.eq}</p><dl>${t.sym.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl><p class="lim">${t.lim}</p>${t.two ? `<h3 class="oth">${T.other}</h3><p>${t.two}</p>` : ""}</div>
+  <div class="learn"><div><h3>${T.theory}</h3>${t.theory.map((x) => `<p>${x}</p>`).join("")}<p class="eq">${t.eq}</p><dl>${t.sym.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl><p class="lim">${t.lim}</p>${t.two ? `<h3 class="oth">${t.twoT || T.other}</h3><p>${t.two}</p>` : ""}</div>
     <div><h3>${T.worked}</h3><ol class="steps"></ol><h3>${T.check}</h3>${quiz("c", t.q, t.qo)}</div></div>
   <p class="recap">${t.recap}${nx ? ` <a href="#${nx.id}">${T.p[nx.id].name}</a>` : ""}</p>
   </div></section>`;
@@ -75,7 +91,7 @@ function wire(p) {
   const draw = (i) => { svg.innerHTML = p.fig(i, p.model(i)); };
   const animate = () => {
     cancelAnimationFrame(raf);
-    const target = peek ? p.book : st, from = { ...shown }, t0 = performance.now(), nums = opt(p.inp).filter((k) => typeof target[k] === "number" && !p.inp[k].c && p.glide !== false && ["joint", "coats", "curve", "screws", "sound"].includes(p.id));
+    const target = peek ? p.book : st, from = { ...shown }, t0 = performance.now(), nums = opt(p.inp).filter((k) => typeof target[k] === "number" && !p.inp[k].c && p.glide !== false && ["joint", "coats", "curve", "screws", "sound", "knock"].includes(p.id));
     const step = (now) => {
       const q = calm.matches ? 1 : Math.min(1, Math.max(0, (now - t0) / 240)), e = 1 - (1 - q) ** 3;
       shown = { ...target }; for (const k of nums) shown[k] = q === 1 ? target[k] : from[k] + (target[k] - from[k]) * e;
